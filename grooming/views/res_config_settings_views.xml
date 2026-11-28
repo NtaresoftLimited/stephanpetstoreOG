@@ -19,6 +19,20 @@
                             <field name="grooming_late_pickup_fee" widget="monetary"/>
                         </setting>
                     </block>
+                    <block title="Management Notifications (Madam &amp; Boss)" name="grooming_mgmt_notifications">
+                        <setting id="grooming_madam_phone" string="Madam WhatsApp Number" help="WhatsApp number of Madam Lucy for grooming reports">
+                            <field name="grooming_madam_phone"/>
+                        </setting>
+                        <setting id="grooming_boss_phone" string="Boss WhatsApp Number" help="WhatsApp number of Boss (Stephan) for grooming reports">
+                            <field name="grooming_boss_phone"/>
+                        </setting>
+                        <setting id="grooming_test_mode" string="WhatsApp Test Mode" help="When checked, reports are strictly sent ONLY to the Test WhatsApp Number">
+                            <field name="grooming_test_mode"/>
+                        </setting>
+                        <setting id="grooming_test_phone" string="Test WhatsApp Number" help="Test phone number (e.g. Fiston Ntare +254114882341)">
+                            <field name="grooming_test_phone"/>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

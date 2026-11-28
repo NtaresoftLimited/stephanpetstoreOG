@@ -415,3 +415,215 @@
     height: 50px;
   }
 }
+
+/* Phase 0 + Phase 1: Disclaimer & Live Product Cards */
+.stephans-lucy-link {
+  color: #c77e35;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.stephans-lucy-wa-inline {
+  display: inline-flex;
+  align-items: center;
+  background: #25d366;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stephans-lucy-disclaimer {
+  padding: 6px 14px 9px;
+  background: #ffffff;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #71717a;
+  text-align: center;
+  border-top: 1px solid #f4f4f5;
+}
+
+.stephans-lucy-disclaimer a {
+  color: #52525b;
+  text-decoration: underline;
+}
+
+.stephans-lucy-products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.stephans-lucy-card {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  background: #fafaf9;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  align-items: center;
+}
+
+.stephans-lucy-card__img-link {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stephans-lucy-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stephans-lucy-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.stephans-lucy-card__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  color: #18181b;
+  text-decoration: none;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.stephans-lucy-card__title:hover {
+  color: #c77e35;
+}
+
+.stephans-lucy-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.stephans-lucy-card__price {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4E2A15;
+}
+
+.stephans-lucy-stock {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.stephans-lucy-stock.is-in {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.stephans-lucy-stock.is-out {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.stephans-lucy-add-btn {
+  width: 100%;
+  background: #4E2A15;
+  color: #ffffff;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.stephans-lucy-add-btn:hover:not(:disabled) {
+  background: #c77e35;
+}
+
+.stephans-lucy-add-btn.is-added {
+  background: #16a34a;
+}
+
+.stephans-lucy-add-btn:disabled {
+  background: #d4d4d8;
+  color: #71717a;
+  cursor: not-allowed;
+}
+
+.stephans-lucy-vet-note {
+  font-size: 11px;
+  color: #78350f;
+  background: #fef3c7;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 6px 0 !important;
+}
+
+.stephans-lucy-more {
+  margin-top: 6px !important;
+  font-size: 11.5px;
+}
+
+/* Phase 2: Progress Label, Why-This Line, Followups & Feedback */
+.stephans-lucy-progress-label {
+  font-size: 11px;
+  color: #71717a;
+  margin-left: 6px;
+}
+
+.stephans-lucy-card__why {
+  font-size: 10.5px;
+  color: #57534e;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.stephans-lucy-followups {
+  margin-top: 8px;
+}
+
+.stephans-lucy-feedback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #f4f4f5;
+  font-size: 10.5px;
+  color: #71717a;
+}
+
+.stephans-lucy-vote {
+  background: #f4f4f5;
+  border: 0;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.stephans-lucy-vote:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+
+.stephans-lucy-vote.is-selected {
+  background: #4E2A15;
+  color: #ffffff;
+}

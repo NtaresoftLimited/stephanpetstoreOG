@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="stephans_store_hours_announcement" name="Stephan's Store Hours Announcement">
+        <style>.sp-hours-announcement .sp-hours-announcement__close{position:absolute!important;top:18px!important;right:18px!important;left:auto!important;float:none!important}</style>
+        <div id="sp-hours-announcement" class="sp-hours-announcement" role="dialog" aria-modal="true" aria-labelledby="sp-hours-title" aria-describedby="sp-hours-summary" aria-hidden="true">
+            <div class="sp-hours-announcement__backdrop" data-sp-hours-close=""></div>
+            <section class="sp-hours-announcement__panel" role="document">
+                <button type="button" class="sp-hours-announcement__close" data-sp-hours-close="" aria-label="Close store information">&#215;</button>
+
+                <header class="sp-hours-announcement__header">
+                    <img src="/stephans_website_theme/static/src/images/branding/logo.png" alt="Stephan's Pet Store"/>
+                    <p>December 2026 &amp; New Year</p>
+                    <h2 id="sp-hours-title">Holiday store hours</h2>
+                    <p id="sp-hours-summary">Special opening hours apply to both Masaki and Mikocheni. Our online shop remains open while branches are closed.</p>
+                </header>
+
+                <div class="sp-hours-announcement__status">
+                    <span aria-hidden="true"></span>
+                    <strong data-sp-hours-status="">Holiday schedule confirmed</strong>
+                    <small data-sp-hours-today="">Both branches</small>
+                </div>
+
+                <div class="sp-hours-announcement__schedule" aria-label="Holiday opening hours">
+                    <div class="sp-hours-announcement__schedule-head"><span>Date</span><span>Occasion</span><span>Hours</span></div>
+                    <div><time datetime="2026-12-09">Wed, 9 Dec</time><span>Independence &amp; Republic Day</span><strong>9 AM–6 PM</strong></div>
+                    <div><time datetime="2026-12-24">Thu, 24 Dec</time><span>Christmas Eve</span><strong>9 AM–6 PM</strong></div>
+                    <div class="is-closed"><time datetime="2026-12-25">Fri, 25 Dec</time><span>Christmas Day</span><strong>Closed</strong></div>
+                    <div class="is-closed"><time datetime="2026-12-26">Sat, 26 Dec</time><span>Boxing Day</span><strong>Closed</strong></div>
+                    <div class="is-closed"><time datetime="2026-12-27">Sun, 27 Dec</time><span>Sunday</span><strong>Closed</strong></div>
+                    <div class="is-closed"><time datetime="2026-12-31">Thu, 31 Dec</time><span>New Year’s Eve</span><strong>Closed</strong></div>
+                    <div class="is-closed"><time datetime="2027-01-01">Fri, 1 Jan</time><span>New Year’s Day</span><strong>Closed</strong></div>
+                </div>
+
+                <p class="sp-hours-announcement__reopen"><strong>Normal branch hours resume Saturday, 2 January 2027.</strong></p>
+
+                <div class="sp-hours-announcement__locations">
+                    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-6.7452,39.2825" target="_blank" rel="noopener"><strong>Masaki</strong><span>Directions · +255 786 627 873</span></a>
+                    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-6.7733,39.2699" target="_blank" rel="noopener"><strong>Mikocheni</strong><span>Directions · +255 769 324 445</span></a>
+                </div>
+
+                <aside class="sp-hours-announcement__delivery">
+                    <div>
+                        <strong>Same-day Dar es Salaam delivery</strong>
+                        <p>Confirm your order by <b>5:00 PM</b>. Delivery timing depends on stock, destination and order confirmation.</p>
+                    </div>
+                    <span>Daily cutoff</span>
+                </aside>
+
+                <p class="sp-hours-announcement__holiday"><strong>Delivery note:</strong> holiday delivery availability may differ from branch hours. Please confirm urgent orders on WhatsApp.</p>
+
+                <footer class="sp-hours-announcement__footer">
+                    <div class="sp-hours-announcement__qr">
+                        <img src="/stephans_website_theme/static/src/images/branding/shop-qr.png" alt="QR code linking to Stephan's online shop"/>
+                        <p><strong>Scan to shop online</strong><span>stephanspetstore.co.tz/shop</span></p>
+                    </div>
+                    <div class="sp-hours-announcement__primary-actions">
+                        <a class="sp-hours-announcement__whatsapp" href="https://wa.me/255769324445?text=Hello%20Stephan%27s%2C%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp</a>
+                        <a class="sp-hours-announcement__shop" href="/shop">Shop online <span>&#8594;</span></a>
+                    </div>
+                </footer>
+            </section>
+        </div>
+    </template>
+</odoo>

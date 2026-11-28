@@ -86,12 +86,14 @@
                             class="btn-primary" invisible="state != 'in_progress'"/>
                     <button name="action_complete" string="Complete" type="object"
                             class="btn-success" invisible="state != 'halfway'"/>
+                    <button name="action_notify_madam_lucy" string="Notify Madam &amp; Boss (WhatsApp &amp; Admin)" type="object"
+                            class="btn-primary" invisible="state not in ['completed']" icon="fa-whatsapp"/>
                     <button name="action_send_review_prompt" string="Send Review Prompt (WhatsApp)" type="object"
                             class="btn-outline-primary" invisible="state != 'completed'"/>
                     <button name="action_create_sale_order" string="Create Order" type="object"
                             class="btn-warning" invisible="sale_order_id or state not in ['confirmed', 'in_progress', 'completed']"/>
                     <button name="action_create_pos_order" string="Create POS Order" type="object"
-                            class="btn-info" invisible="1"/>
+                            class="btn-info" invisible="pos_order_id or state not in ['confirmed', 'in_progress', 'completed']"/>
                     <button name="action_cancel" string="Cancel" type="object"
                             class="btn-secondary" invisible="state in ['completed', 'cancelled']"/>
                     <button name="action_reset" string="Reset to Pending" type="object"
@@ -173,6 +175,17 @@
                             <field name="price_details" nolabel="1" colspan="2"/>
                             <field name="total_price" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1"/>
                             <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Channel &amp; Selcom Payment">
+                            <field name="booking_source"/>
+                            <field name="selcom_payment_method"/>
+                            <field name="online_payment_status" widget="badge" 
+                                   decoration-success="online_payment_status in ('deposit_paid', 'fully_paid')"
+                                   decoration-warning="online_payment_status == 'pending'"
+                                   decoration-danger="online_payment_status == 'failed'"/>
+                            <field name="deposit_amount" widget="monetary" invisible="deposit_amount == 0"/>
+                            <field name="selcom_order_id" readonly="1" invisible="not selcom_order_id"/>
+                            <field name="selcom_trans_id" readonly="1" invisible="not selcom_trans_id"/>
                         </group>
                     </group>
                     <group string="Notes">

@@ -14,7 +14,7 @@ NAIROBI_TZ = ZoneInfo("Africa/Nairobi")
 
 PRICES = {
     "dog": {
-        "standard": {"small": 60000, "medium": 70000, "large": 80000},
+        "standard": {"small": 60000, "medium": 60000, "large": 60000},
         "super_premium": {"small": 80000, "medium": 90000, "large": 100000},
     },
     "cat": {
@@ -204,6 +204,8 @@ class StephansGroomingWebsite(http.Controller):
             "default_customer_phone": partner.phone or "",
             "default_customer_email": partner.email or "",
             "prices_json": json.dumps(self._get_website_prices()),
+            # Same prices as a dict, for the phone-only price table (views/grooming.xml).
+            "grooming_prices": self._get_website_prices(),
             "detangling_fee": detangling_fee,
             "additional_title": "Professional Pet Grooming in Dar es Salaam",
             "meta_description": "Book gentle professional grooming for dogs, cats and small animals at Stephan's Pet Store in Dar es Salaam.",
@@ -413,6 +415,9 @@ class StephansGroomingWebsite(http.Controller):
                 if website:
                     appointment_values["website_id"] = website.id
             appointment = Appointment.create(appointment_values)
+            # Tell the branch on WhatsApp (sent by a background job, never blocks this page).
+            if hasattr(appointment, "_queue_branch_alert"):
+                appointment._queue_branch_alert()
 
             # Track duplicate partners in appointment chatter for staff audit
             if is_dup_partner:

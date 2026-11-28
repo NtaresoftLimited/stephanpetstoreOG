@@ -7,6 +7,7 @@ Refactored to support Species -> Package -> Size/Age pricing and extra charges.
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 from datetime import datetime, timedelta
+from markupsafe import Markup
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -271,6 +272,41 @@ class GroomingAppointment(models.Model):
     ], string='Payment Status', compute='_compute_payment_info', store=True)
     appt_payment_method = fields.Char(string='Payment Method', compute='_compute_payment_info', store=True)
 
+    # Online Booking & Selcom Gateway Integration
+    booking_source = fields.Selection([
+        ('pos', 'Store Walk-in / POS'),
+        ('website_nextjs', 'Online Website (stephanspetstore.co.tz)'),
+        ('website_odoo', 'Odoo Web Portal'),
+        ('whatsapp', 'WhatsApp Direct'),
+    ], string='Booking Source', default='pos', tracking=True)
+
+    # WhatsApp alert to the booked branch for online bookings (see _cron_send_branch_alerts).
+    # 'none' for everything that existed before this feature, so old bookings never alert.
+    branch_alert_state = fields.Selection([
+        ('none', 'Not needed'),
+        ('pending', 'Queued'),
+        ('sent', 'Sent'),
+        ('failed', 'Failed'),
+    ], string='Branch WhatsApp Alert', default='none', copy=False, readonly=True)
+
+    selcom_payment_method = fields.Selection([
+        ('counter', 'Pay at Salon Counter'),
+        ('selcom_online', 'Selcom Mobile Money / Card'),
+    ], string='Payment Option', default='counter', tracking=True)
+
+    online_payment_status = fields.Selection([
+        ('unpaid', 'Unpaid'),
+        ('pending', 'Pending Selcom Confirmation'),
+        ('deposit_paid', 'Deposit Paid'),
+        ('fully_paid', 'Fully Paid'),
+        ('failed', 'Payment Failed / Expired'),
+    ], string='Online Payment Status', default='unpaid', tracking=True)
+
+    selcom_order_id = fields.Char(string='Selcom Order Reference', copy=False, tracking=True)
+    selcom_trans_id = fields.Char(string='Selcom Transaction ID', copy=False, tracking=True)
+    selcom_phone = fields.Char(string='Selcom Payer Phone', help='Phone number used for M-Pesa / Tigo / Airtel prompt')
+    deposit_amount = fields.Float(string='Deposit Amount Paid', default=0.0, tracking=True)
+
     @api.depends('sale_order_id.invoice_ids.payment_state', 'pos_order_id.state', 'pos_order_id.payment_ids')
     def _compute_payment_info(self):
         for rec in self:
@@ -336,11 +372,17 @@ class GroomingAppointment(models.Model):
                 </ul>
             """
     
-    @api.depends('pet_name', 'partner_id', 'appointment_date')
+    @api.depends('pet_name', 'partner_id', 'appointment_date', 'branch')
     def _compute_name(self):
         for rec in self:
-            date_str = rec.appointment_date.strftime('%Y-%m-%d') if rec.appointment_date else ''
-            rec.name = f"GRM-{rec.id or 'New'}: {rec.pet_name or 'Pet'} ({date_str})"
+            year = rec.appointment_date.strftime('%Y') if rec.appointment_date else fields.Date.today().strftime('%Y')
+            branch_code = 'MKN' if rec.branch == 'mikocheni' else 'MSK'
+            if rec.name and rec.name.startswith('GRM-') and (rec.name.endswith('-MSK') or rec.name.endswith('-MKN')):
+                continue
+            if rec.id:
+                rec.name = f"GRM-{year}-{rec.id}-{branch_code}"
+            else:
+                rec.name = f"GRM-{year}-New-{branch_code}"
     
     @api.onchange('pet_type')
     def _onchange_pet_type(self):
@@ -568,6 +610,251 @@ class GroomingAppointment(models.Model):
 
     def action_complete(self):
         self.write({'state': 'completed'})
+        try:
+            self.action_notify_madam_lucy()
+        except Exception as e:
+            _logger.warning("Could not auto-send notification to Madam on appointment complete: %s", e)
+
+    def action_notify_madam_lucy(self):
+        """Send grooming completion report to Madam Lucy (WhatsApp + Odoo Admin Panel)."""
+        self.ensure_one()
+        import requests
+        from urllib.parse import quote
+
+        pet_name = self.pet_name or "Pet"
+        client_name = self.partner_id.name or "Client"
+        service_name = self.service_id.name or "Signature Package"
+        if "super" in service_name.lower():
+            service_name = "Signature Package"
+        elif "standard" in service_name.lower():
+            service_name = "Essential Package"
+
+        # Format breed & size
+        pet_type_label = dict(self._fields['pet_type'].selection).get(self.pet_type, 'Dog') if self.pet_type else 'Dog'
+        size_label = dict(self._fields['pet_category'].selection).get(self.pet_category, '') if self.pet_category else ''
+        pet_desc = f"{pet_type_label} - {size_label}" if size_label else pet_type_label
+
+        styling_note = "full haircut and topknot styling" if "signature" in service_name.lower() or "super" in service_name.lower() else "essential care & bath"
+
+        total_val = self.pos_order_id.amount_total if self.pos_order_id else self.total_price
+        amount_formatted = f"{total_val:,.0f}" if total_val else "80,000"
+
+        pos_ref = self.pos_order_id.name or self.pos_order_id.pos_reference or "Stephan's Pet Store Masaki"
+        pos_id_str = f" (ID: {self.pos_order_id.id})" if self.pos_order_id else ""
+        appointment_ref = self.name or f"GRM-{self.id}"
+
+        sender_name = "Maria"
+
+        # The exact message template requested
+        message_text = (
+            f"Good morning Madam,\n\n"
+            f"At Grooming Studio, we received the dog {pet_name}, brought in by his owner ({client_name}):\n\n"
+            f"His {service_name} service ({styling_note}) was completed smoothly and to high standards.\n"
+            f"I have made sure his bill is fully entered and closed in the Point of Sale system:\n\n"
+            f"🐾 Client: {client_name}\n"
+            f"🐕 Pet: {pet_name} ({pet_desc})\n"
+            f"✂️ Service: {service_name}\n"
+            f"💰 Amount: TZS {amount_formatted} (Paid & Closed)\n"
+            f"🧾 POS Order: {pos_ref}{pos_id_str}\n"
+            f"📋 Appointment Ref: {appointment_ref}\n\n"
+            f"Both post-grooming photos have also been attached directly to the transaction record in Odoo.\n\n"
+            f"The work was completed with great care and the client is very happy, Madam.\n\n"
+            f"{sender_name}"
+        )
+
+        # 1. Post to Odoo Admin Panel (Chatter)
+        chatter_html = (
+            f"<div style='font-family: sans-serif; font-size: 13px; line-height: 1.5; color: #222;'>"
+            f"<p><b>Good morning Madam,</b></p>"
+            f"<p>At Grooming Studio, we received the dog <b>{pet_name}</b>, brought in by his owner (<b>{client_name}</b>):</p>"
+            f"<p>His <b>{service_name}</b> service ({styling_note}) was completed smoothly and to high standards.<br/>"
+            f"I have made sure his bill is fully entered and closed in the Point of Sale system:</p>"
+            f"<ul style='list-style: none; padding-left: 0;'>"
+            f"<li>🐾 <b>Client:</b> {client_name}</li>"
+            f"<li>🐕 <b>Pet:</b> {pet_name} ({pet_desc})</li>"
+            f"<li>✂️ <b>Service:</b> {service_name}</li>"
+            f"<li>💰 <b>Amount:</b> TZS {amount_formatted} (Paid &amp; Closed)</li>"
+            f"<li>🧾 <b>POS Order:</b> {pos_ref}{pos_id_str}</li>"
+            f"<li>📋 <b>Appointment Ref:</b> {appointment_ref}</li>"
+            f"</ul>"
+            f"<p>Both post-grooming photos have also been attached directly to the transaction record in Odoo.</p>"
+            f"<p>The work was completed with great care and the client is very happy, Madam.</p>"
+            f"<p><b>{sender_name}</b><br/><small style='color: #888;'>Grooming Head of Team</small></p>"
+            f"</div>"
+        )
+        self.message_post(body=Markup(chatter_html), subtype_xmlid="mail.mt_comment")
+        if self.pos_order_id and hasattr(self.pos_order_id, 'message_post'):
+            self.pos_order_id.message_post(body=Markup(chatter_html), subtype_xmlid="mail.mt_comment")
+
+        # 2. Activity / Notification for Madam Lucy in Admin Panel
+        Users = self.env['res.users'].sudo()
+        lucy_user = Users.search([('login', '=', 'lucy@stephanspetstore.co.tz')], limit=1) or \
+                    Users.search([('name', 'ilike', 'lucy')], limit=1)
+        if lucy_user:
+            act_type = self.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
+            if act_type:
+                self.env['mail.activity'].sudo().create({
+                    'res_model_id': self.env['ir.model']._get_id('grooming.appointment'),
+                    'res_id': self.id,
+                    'activity_type_id': act_type.id,
+                    'summary': f"Grooming Done: {pet_name} ({appointment_ref})",
+                    'note': chatter_html,
+                    'user_id': lucy_user.id,
+                    'date_deadline': fields.Date.today(),
+                })
+
+        # 3. WhatsApp Notification via WaSender API
+        # STRICT REQUIREMENT: Only to Madam:Number and Boss:Number (or Test Number in Test Mode). NEVER to client.
+        ICP = self.env['ir.config_parameter'].sudo()
+        api_key = ICP.get_param('stephans_whatsapp.api_key') or ICP.get_param('techovers_whatsapp.api_key')
+        
+        test_mode_str = ICP.get_param('grooming.test_mode', 'True')
+        test_mode = str(test_mode_str).strip().lower() in ('true', '1', 'yes')
+        test_phone = ICP.get_param('grooming.test_phone', '+254114882341')
+
+        madam_phone = ICP.get_param('grooming.madam_phone') or ICP.get_param('grooming.bosslady_phone') or '+255786627873'
+        boss_phone = ICP.get_param('grooming.boss_phone') or '+255719498263'
+
+        def clean_e164(raw_p):
+            if not raw_p:
+                return None
+            r = str(raw_p).strip()
+            d = "".join(filter(str.isdigit, r))
+            if not d:
+                return None
+            if r.startswith("+"):
+                return "+" + d
+            if len(d) == 10 and d.startswith("0") and d[1] in ("6", "7"):
+                return "+255" + d[1:]
+            if len(d) == 9 and d[0] in ("6", "7"):
+                return "+255" + d
+            if d.startswith("255") or d.startswith("254"):
+                return "+" + d
+            return "+" + d
+
+        if test_mode and test_phone:
+            recipients = [("Test (Fiston Ntare)", clean_e164(test_phone))]
+        else:
+            recipients = [
+                ("Madam Lucy", clean_e164(madam_phone)),
+                ("Boss (Stephan)", clean_e164(boss_phone)),
+            ]
+
+        delivered_list = []
+        if api_key:
+            for label, e164 in recipients:
+                if not e164:
+                    continue
+                payload = {"to": e164, "text": message_text}
+                try:
+                    res = requests.post(
+                        "https://wasenderapi.com/api/send-message",
+                        json=payload,
+                        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                        timeout=25,
+                    )
+                    if res.status_code < 300:
+                        delivered_list.append(f"{label} ({e164})")
+                        self.message_post(body=f"✅ WhatsApp report delivered to {label} ({e164}).")
+                    else:
+                        _logger.warning("WaSender API error for %s (%s): %s %s", label, e164, res.status_code, res.text)
+                except Exception as e:
+                    _logger.warning("Could not send WhatsApp report to %s (%s): %s", label, e164, e)
+
+        status_msg = f"Delivered to {', '.join(delivered_list)}" if delivered_list else "Logged in Chatter"
+        if test_mode:
+            status_msg += " [TEST MODE]"
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': 'Grooming Report Sent!',
+                'message': f"Admin Panel updated and WhatsApp sent: {status_msg}.",
+                'type': 'success',
+                'sticky': False,
+            }
+        }
+
+    action_notify_management = action_notify_madam_lucy
+
+    def action_selcom_payment_success(self, trans_id=None, amount=None, raw_response=None):
+        """Called when Selcom confirms payment for this appointment."""
+        self.ensure_one()
+        is_deposit = bool(amount and self.total_price and amount < self.total_price)
+        status_val = 'deposit_paid' if is_deposit else 'fully_paid'
+        vals = {
+            'online_payment_status': status_val,
+            'state': 'confirmed' if self.state == 'pending' else self.state,
+        }
+        if trans_id:
+            vals['selcom_trans_id'] = trans_id
+        if amount:
+            vals['deposit_amount'] = amount
+        self.write(vals)
+
+        chatter_msg = (
+            f"<div style='font-family: sans-serif; font-size: 13px;'>"
+            f"<p><b>✅ Selcom Payment Confirmed</b></p>"
+            f"<ul>"
+            f"<li><b>Reference:</b> {self.selcom_order_id or self.name}</li>"
+            f"<li><b>Transaction ID:</b> {trans_id or 'N/A'}</li>"
+            f"<li><b>Amount Paid:</b> TZS {amount:,.0f} ({status_val.replace('_', ' ').title()})</li>"
+            f"<li><b>Payer Phone:</b> {self.selcom_phone or self.customer_phone or 'N/A'}</li>"
+            f"</ul>"
+            f"</div>"
+        )
+        self.message_post(body=Markup(chatter_msg), subtype_xmlid="mail.mt_comment")
+        return True
+
+    def action_initiate_selcom_payment(self, msisdn=None, amount=None):
+        """Initiate Selcom payment prompt (USSD push or hosted checkout)."""
+        self.ensure_one()
+        Terminal = self.env['selcom.pos.terminal'].sudo() if 'selcom.pos.terminal' in self.env else None
+        terminal = Terminal.search([], limit=1) if Terminal else None
+
+        ICP = self.env['ir.config_parameter'].sudo()
+        pay_amount = amount or (self.total_price if self.total_price > 0 else 80000.0)
+        payer_phone = msisdn or self.customer_phone or self.partner_id.phone or ''
+
+        # Format phone to 255...
+        digits = "".join(filter(str.isdigit, str(payer_phone)))
+        if len(digits) == 10 and digits.startswith("0"):
+            clean_msisdn = "255" + digits[1:]
+        elif len(digits) == 9:
+            clean_msisdn = "255" + digits
+        else:
+            clean_msisdn = digits
+
+        order_id = self.name or f"GRM-{self.id}"
+        self.write({
+            'selcom_order_id': order_id,
+            'selcom_phone': clean_msisdn,
+            'online_payment_status': 'pending',
+            'selcom_payment_method': 'selcom_online',
+        })
+
+        base_web_url = ICP.get_param('web.base.url', 'https://stephanspetstore.co.tz')
+        payload = {
+            "vendor": clean_msisdn,
+            "order_id": order_id,
+            "buyer_email": self.customer_email or "info@stephanspetstore.co.tz",
+            "buyer_name": self.partner_id.name or self.customer_name or "Client",
+            "buyer_phone": clean_msisdn,
+            "amount": int(pay_amount),
+            "currency": "TZS",
+            "redirect_url": f"{base_web_url}/grooming/payment/success?order_id={order_id}",
+            "cancel_url": f"{base_web_url}/grooming/payment/cancel?order_id={order_id}",
+            "webhook": f"{base_web_url}/api/v1/grooming/selcom/webhook",
+        }
+
+        return {
+            'success': True,
+            'order_id': order_id,
+            'amount': pay_amount,
+            'msisdn': clean_msisdn,
+            'payload': payload,
+        }
 
     def action_send_review_prompt(self):
         """One-click WhatsApp Google Review prompt to customer upon service completion"""
@@ -594,6 +881,113 @@ class GroomingAppointment(models.Model):
             'url': whatsapp_url,
             'target': 'new',
         }
+
+    # ------------------------------------------------------------------
+    # Branch WhatsApp alerts for online bookings
+    # ------------------------------------------------------------------
+    # Branch WhatsApp numbers, overridable in Settings > Technical > System Parameters.
+    BRANCH_ALERT_PARAMS = {
+        'masaki': ('grooming.alert_whatsapp_masaki', '+255769324445'),
+        'mikocheni': ('grooming.alert_whatsapp_mikocheni', '+255786627873'),
+    }
+    BRANCH_ALERT_MAX_AGE_HOURS = 24  # never send stale alerts (e.g. after a gateway outage)
+    # Off switch. Alerts are OFF unless this system parameter is set to 1/true, so deploying
+    # or restarting never sends WhatsApp messages by itself.
+    BRANCH_ALERT_ENABLED_PARAM = 'grooming.branch_alerts_enabled'
+
+    def _branch_alerts_enabled(self):
+        from odoo.addons.whatsapp_connector.models.res_users import get_config_str
+        value = (get_config_str(self.env, self.BRANCH_ALERT_ENABLED_PARAM, '') or '').strip().lower()
+        return value in ('1', 'true', 'yes', 'on')
+
+    def _queue_branch_alert(self):
+        """Mark these bookings for a WhatsApp alert to their branch and wake the sender cron.
+
+        Sending happens in the cron, not in the customer's booking request, so a slow or
+        rate-limited gateway never delays the booking page and failures can be retried.
+        """
+        if not self._branch_alerts_enabled():
+            return
+        self.sudo().write({'branch_alert_state': 'pending'})
+        cron = self.env.ref('grooming.ir_cron_grooming_branch_alerts', raise_if_not_found=False)
+        if cron:
+            cron.sudo()._trigger()
+
+    def _branch_alert_number(self):
+        self.ensure_one()
+        from odoo.addons.whatsapp_connector.models.res_users import get_config_str
+        key, default = self.BRANCH_ALERT_PARAMS.get(self.branch or '', (None, None))
+        if not key:
+            return False
+        return (get_config_str(self.env, key, default) or default or '').strip()
+
+    def _branch_alert_body(self):
+        self.ensure_one()
+        tz = 'Africa/Dar_es_Salaam'
+        local = fields.Datetime.context_timestamp(self.with_context(tz=tz), self.appointment_date)
+        branch = dict(self._fields['branch'].selection).get(self.branch, self.branch or '')
+        size = dict(self._fields['pet_category'].selection).get(self.pet_category, self.pet_category or '')
+        species = dict(self._fields['pet_type'].selection).get(self.pet_type, self.pet_type or '')
+        website_names = {
+            'grooming.grooming_service_standard': 'Essential',
+            'grooming.grooming_service_super': 'Signature',
+        }
+        package = self.service_id.name or ''
+        for xmlid, label in website_names.items():
+            if self.service_id and self.service_id == self.env.ref(xmlid, raise_if_not_found=False):
+                package = f"{label} ({self.service_id.name})"
+        base_url = self.env['ir.config_parameter'].sudo()
+        base_url = (base_url.get_str('web.base.url') if hasattr(base_url, 'get_str')
+                    else base_url.get_param('web.base.url')) or ''
+        lines = [
+            "🐾 New website grooming booking",
+            f"{self.name} · {branch}",
+            f"{local:%a} {local.day} {local:%b}, {local.strftime('%I:%M %p').lstrip('0')}",
+            f"{self.pet_name} · {species}, {size} · {package}",
+            f"Quoted: TSh {self.total_price:,.0f}",
+            f"Customer: {self.partner_id.name or '-'} · {self.partner_id.phone or '-'}",
+        ]
+        if self.notes:
+            lines.append(f"Notes: {self.notes[:200]}")
+        if base_url:
+            lines.append(f"Open in Odoo: {base_url.rstrip('/')}/odoo/grooming.appointment/{self.id}")
+        lines.append("Please confirm the booking in Odoo.")
+        return "\n".join(lines)
+
+    @api.model
+    def _cron_send_branch_alerts(self):
+        if not self._branch_alerts_enabled():
+            return
+        pending = self.sudo().search([('branch_alert_state', '=', 'pending')], order='id', limit=20)
+        if not pending:
+            return
+        cutoff = fields.Datetime.now() - timedelta(hours=self.BRANCH_ALERT_MAX_AGE_HOURS)
+        stale = pending.filtered(lambda a: a.create_date and a.create_date < cutoff)
+        if stale:
+            stale.write({'branch_alert_state': 'failed'})
+            for rec in stale:
+                rec.message_post(body="Branch WhatsApp alert not sent: still queued after 24 hours.",
+                                 subtype_xmlid='mail.mt_note')
+        instance = self.env['whatsapp.instance'].sudo().get_default_instance()
+        if not instance:
+            _logger.warning("Grooming branch alerts: no active WhatsApp instance; %s alert(s) stay queued",
+                            len(pending - stale))
+            return
+        for rec in pending - stale:
+            number = rec._branch_alert_number()
+            if not number:
+                rec.write({'branch_alert_state': 'failed'})
+                rec.message_post(body="Branch WhatsApp alert not sent: no number configured for this branch.",
+                                 subtype_xmlid='mail.mt_note')
+                continue
+            ok, response = instance.send_message(number, rec._branch_alert_body())
+            if ok:
+                rec.write({'branch_alert_state': 'sent'})
+                rec.message_post(body=f"Branch WhatsApp alert sent to {number}.", subtype_xmlid='mail.mt_note')
+            else:
+                # Stays queued; the next cron run retries until the 24-hour cutoff.
+                _logger.warning("Grooming branch alert for %s failed: %s", rec.name, response)
+            self.env.cr.commit()  # keep 'sent' even if a later message in this batch crashes
 
     @api.model
     def _cron_check_reminders(self):

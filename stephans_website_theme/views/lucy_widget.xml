@@ -22,7 +22,7 @@
                     </div>
                     <div>
                         <h3 class="stephans-lucy-title">Ask Sky</h3>
-                        <span class="stephans-lucy-subtitle">Stephan's Pet Care AI</span>
+                        <span class="stephans-lucy-subtitle">Pet Shopping Assistant</span>
                     </div>
                 </div>
                 <div class="stephans-lucy-header__actions">
@@ -37,13 +37,19 @@
 
             <!-- Messages Stream -->
             <div id="stephans-lucy-messages" class="stephans-lucy-messages">
-                <!-- Welcome Bot Bubble -->
-                <div class="stephans-lucy-bubble stephans-lucy-bubble--bot">
-                    <div class="stephans-lucy-bubble__content">
-                        <p>Hello! I'm <strong>Sky</strong>, your Stephan's Pet Care Assistant.</p>
-                        <p>How can I help you and your pet today?</p>
-                    </div>
-                </div>
+                <!-- Campaign banners (filled by /stephans/api/sky/welcome on first open) -->
+                <section id="sky-banners" class="sky-banners" aria-roledescription="carousel" aria-label="Stephan's offers and updates" hidden="hidden">
+                    <div class="sky-banners__track" id="sky-banners-track"></div>
+                    <div class="sky-banners__dots" id="sky-banners-dots" role="tablist" aria-label="Choose banner"></div>
+                </section>
+
+                <!-- Welcome + live branch status -->
+                <section class="sky-welcome" aria-live="polite">
+                    <h4 class="sky-welcome__title" id="sky-welcome-title">Karibu! I'm Sky.</h4>
+                    <p class="sky-welcome__summary" id="sky-welcome-summary">Your Stephan's pet care assistant. How can I help you and your pet today?</p>
+                    <ul class="sky-branches" id="sky-branches" hidden="hidden"></ul>
+                    <div class="sky-account" id="sky-account" hidden="hidden"></div>
+                </section>
 
                 <!-- Prompt Suggestion Chips -->
                 <div id="stephans-lucy-chips" class="stephans-lucy-chips">
@@ -71,7 +77,7 @@
 
             <!-- Chat Input Footer -->
             <form id="stephans-lucy-form" class="stephans-lucy-footer">
-                <input type="text" id="stephans-lucy-input" class="stephans-lucy-input" placeholder="Ask Sky a question..." autocomplete="off"/>
+                <input type="text" id="stephans-lucy-input" class="stephans-lucy-input" placeholder="Ask Sky in English or Swahili..." autocomplete="off"/>
                 <button type="submit" class="stephans-lucy-send" aria-label="Send message">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="22" y1="2" x2="11" y2="13"/>
@@ -79,6 +85,10 @@
                     </svg>
                 </button>
             </form>
+            <div class="stephans-lucy-disclaimer">
+                Sky can make mistakes. Don't share passwords or card details.
+                <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+            </div>
         </div>
     </template>
 </odoo>

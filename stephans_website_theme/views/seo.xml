@@ -16,7 +16,8 @@
                 '/faq': 'Find authoritative answers about pet supplies, delivery across Tanzania, return policies and grooming bookings at Stephan\'s Pet Store.',
                 '/delivery': 'Read Stephan\'s Pet Store delivery options: same-day delivery in Dar es Salaam and courier parcel dispatch across Tanzania.',
                 '/return-policy': 'Read the Stephan\'s Pet Store 7-day return and exchange policy for pet supplies.',
-                '/terms': 'Read the terms and conditions for shopping with Stephan\'s Pet Store.',
+                '/terms': 'Terms of use for shopping, delivery, grooming and Paw Points at Stephan\'s Pet Store.',
+                '/privacy': 'How Stephan\'s Pet Store collects, uses, protects and shares personal information.',
                 '/blog': 'Pet care advice, product guides and news from Stephan\'s Pet Store.',
                 '/grooming-policy': 'Review the Stephan\'s Pet Store grooming safety and health policy before your appointment.'
             }"/>
@@ -245,9 +246,15 @@
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
           "opens": "09:00",
-          "closes": "18:00"
+          "closes": "20:30"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Saturday"],
+          "opens": "10:00",
+          "closes": "20:30"
         }
       ],
       "hasMap": "https://www.google.com/maps/place/Stephan%27s+Pet+Store+-+Mikocheni/@-6.7733,39.2699,17z",
@@ -297,7 +304,7 @@
       "name": "Which payment methods are accepted at Stephan's Pet Store?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "We accept Selcom Mobile Money (Vodacom M-Pesa, Airtel Money, Mixx by Yas / Tigo Pesa, Halopesa), Visa and Mastercard, Sky Wallet rewards points, and Cash on Delivery / Store Pickup."
+        "text": "We accept prepaid online payments via Selcom Mobile Money (Vodacom M-Pesa, Airtel Money, Mixx by Yas / Tigo Pesa, Halopesa), Visa and Mastercard, and Sky Wallet store credit."
       }
     },
     {
@@ -313,7 +320,7 @@
       "name": "Where are Stephan's Pet Store physical locations in Dar es Salaam?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "We have two locations in Dar es Salaam: 1) Masaki Flagship Store &amp; Grooming Studio at 11 Slipway Road (open Mon–Sat 9:00 AM – 8:30 PM); 2) Mikocheni Store at 59 Mikocheni A (open Mon–Sat 9:00 AM – 6:00 PM)."
+        "text": "We have two locations in Dar es Salaam: 1) Masaki Flagship Store &amp; Grooming Studio at 11 Slipway Road (open Mon–Sat 9:00 AM – 8:30 PM); 2) Mikocheni Store at 59 Mikocheni A (open Mon–Fri 9:00 AM – 8:30 PM, Sat 10:00 AM – 8:30 PM)."
       }
     }
   ]

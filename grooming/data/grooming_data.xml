@@ -6,9 +6,9 @@
     <!-- ======================= -->
     
     <record id="product_grooming_standard" model="product.product">
-        <field name="name">Grooming - Standard Package</field>
+        <field name="name">Grooming - Essential Package</field>
         <field name="type">service</field>
-        <field name="list_price">50000</field>
+        <field name="list_price">60000</field>
         <field name="default_code">GRM-STD</field>
         <field name="available_in_pos">True</field>
     </record>
@@ -22,9 +22,9 @@
     </record>
     
     <record id="product_grooming_super" model="product.product">
-        <field name="name">Grooming - Super Premium Package</field>
+        <field name="name">Grooming - Signature Package</field>
         <field name="type">service</field>
-        <field name="list_price">85000</field>
+        <field name="list_price">80000</field>
         <field name="default_code">GRM-SPR</field>
         <field name="available_in_pos">True</field>
     </record>

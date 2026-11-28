@@ -13,6 +13,11 @@ from ..models.shared_cache import (
 )
 
 
+# Dar es Salaam free-delivery threshold, compared against the product subtotal
+# (tax included, delivery lines excluded). Keep in sync with the FAQ/delivery copy.
+FREE_DELIVERY_THRESHOLD_TZS = 100000.0
+
+
 PAGES = {
     'about': {
         'kicker': 'Our story', 'title': "A pet store built around care.",
@@ -84,16 +89,6 @@ PAGES = {
             ('How to request a return', 'Contact our team with your receipt, order details and clear photos where applicable. We will review and advise the next step.'),
         ],
     },
-    'terms': {
-        'kicker': 'Legal', 'title': 'Terms and conditions.',
-        'intro': 'These terms apply when using Stephan’s Pet Store services and purchasing products from us.',
-        'sections': [
-            ('Orders and availability', 'Orders remain subject to product availability and confirmation. We may contact you if an item or price requires correction.'),
-            ('Payments', 'Payment must be completed using an accepted method. Prices are displayed in Tanzanian shillings (TZS).'),
-            ('Delivery and collection', 'Delivery times are estimates and depend on location and availability. Please provide accurate contact and address details.'),
-            ('Privacy', 'Customer information is used to process orders, appointments and support requests in accordance with applicable requirements.'),
-        ],
-    },
     'blog': {
         'kicker': 'Pet journal', 'title': 'Care, knowledge and stories.',
         'intro': 'Practical guidance from Stephan’s for happy pets and confident pet parents.',
@@ -110,7 +105,7 @@ PAGES = {
         'kicker': 'Delivery', 'title': 'Pet essentials, brought to you.',
         'intro': 'We arrange delivery across Dar es Salaam and can advise on options for other locations in Tanzania.',
         'sections': [
-            ('Dar es Salaam delivery', 'Fast delivery across Dar es Salaam. Free delivery on orders over 100,000 TZS. Standard orders delivered within 2-4 hours.'),
+            ('Dar es Salaam delivery', 'Same-day delivery across Dar es Salaam within 2-4 hours for orders confirmed before 5:00 PM. Free delivery on orders over 100,000 TZS.'),
             ('Before dispatch', 'Our team may contact you to confirm your address, phone number, items and payment details.'),
             ('Need an update?', 'Contact us by phone (+255 786 627 873) or WhatsApp (+255 769 324 445) with your order reference for instant tracking.'),
         ],
@@ -192,7 +187,7 @@ BRANDS_DATA = {
 
 
 class StephansWebsitePages(http.Controller):
-    @http.route(['/about', '/allbrands', '/faq', '/grooming-policy', '/return-policy', '/terms', '/blog', '/delivery'], type='http', auth='public', website=True, sitemap=True)
+    @http.route(['/about', '/allbrands', '/faq', '/grooming-policy', '/return-policy', '/blog', '/delivery'], type='http', auth='public', website=True, sitemap=True)
     def content_page(self, **kw):
         key = request.httprequest.path.strip('/') or 'about'
         if key == 'faqs':
@@ -203,6 +198,23 @@ class StephansWebsitePages(http.Controller):
             'additional_title': PAGES[key]['title'],
             'meta_description': PAGES[key]['intro'],
         })
+
+    # Bump when the policy text in views/pages.xml (privacy_page) changes.
+    PRIVACY_LAST_UPDATED = '28 November 2026'
+    @http.route(['/terms-of-use', '/terms-and-conditions', '/terms-conditions'], type='http', auth='public', website=True, sitemap=False)
+    def terms_alias(self, **kw):
+        return request.redirect('/terms', code=301)
+
+    @http.route('/privacy', type='http', auth='public', website=True, sitemap=True)
+    def privacy_page(self, **kw):
+        return request.render('stephans_website_theme.privacy_page', {
+            'last_updated': self.PRIVACY_LAST_UPDATED,
+            'meta_description': "How Stephan's Pet Store collects, uses, protects and shares personal information across our website, stores, grooming studio and Paw Points programme.",
+        })
+
+    @http.route(['/privacy-policy', '/privacy_policy'], type='http', auth='public', website=True, sitemap=False)
+    def privacy_alias(self, **kw):
+        return request.redirect('/privacy', code=301)
 
     @http.route(['/brands/<string:slug>', '/brand/<string:slug>'], type='http', auth='public', website=True, sitemap=True)
     def brand_page(self, slug, **kw):
@@ -634,8 +646,13 @@ class StephansWebsitePages(http.Controller):
             elif 'tropicat' in (p.name or '').lower():
                 brand_name = 'TropiCat'
 
+            variant = p.product_variant_id
+            qty_avail = float(getattr(variant or p, 'free_qty', getattr(p, 'qty_available', 0.0)) or 0.0)
+            is_storable = getattr(p, 'is_storable', getattr(p, 'type', 'consu') == 'product')
+            in_stock = True if not is_storable else qty_avail > 0
             results.append({
                 'id': p.id,
+                'product_id': variant.id if variant else p.id,
                 'name': p.name,
                 'price': p.list_price,
                 'price_formatted': currency.format(p.list_price) if currency else f"{p.list_price:,.0f} TZS",
@@ -644,6 +661,9 @@ class StephansWebsitePages(http.Controller):
                 'category': cat_name or 'Pet Food',
                 'brand': brand_name or '',
                 'default_code': p.default_code or '',
+                'in_stock': in_stock,
+                'qty_available': int(max(0, qty_avail)) if is_storable else None,
+                'is_vet_medicine': bool(getattr(p, 'x_is_vet_medicine', False)),
             })
 
         # Collect matched categories
@@ -692,6 +712,9 @@ class StephansWebsitePages(http.Controller):
     # Slide-over Cart Drawer Status API
     @http.route('/stephans/api/cart_status', type='http', auth='public', website=True, csrf=False, methods=['GET', 'POST'])
     def api_cart_status(self, **kw):
+        return self._cart_status_response()
+
+    def _cart_status_response(self, warning=None):
         website = getattr(request, 'website', None)
         if not website and hasattr(request, 'env') and 'website' in request.env:
             try:
@@ -729,9 +752,13 @@ class StephansWebsitePages(http.Controller):
 
         currency = order.currency_id
         lines = []
+        products_subtotal = 0.0
         for line in order.order_line:
-            if line.product_uom_qty <= 0:
+            # Delivery fees and section/note lines are not cart items and must not
+            # count toward the free-delivery threshold.
+            if line.product_uom_qty <= 0 or line.display_type or getattr(line, 'is_delivery', False):
                 continue
+            products_subtotal += line.price_total
             lines.append({
                 'id': line.id,
                 'line_id': line.id,
@@ -748,21 +775,26 @@ class StephansWebsitePages(http.Controller):
             })
 
         total = order.amount_total or 0.0
-        free_thresh = 100000.0
-        remaining = max(0.0, free_thresh - total)
+        free_thresh = FREE_DELIVERY_THRESHOLD_TZS
+        remaining = max(0.0, free_thresh - products_subtotal)
         qty_count = int(sum(i['quantity'] for i in lines))
 
-        return request.make_json_response({
+        payload = {
             'lines': lines,
             'items': lines,
             'cart_quantity': qty_count,
             'item_count': qty_count,
             'amount_total': total,
             'amount_formatted': currency.format(total) if currency else f"{total:,.0f} TZS",
+            'products_subtotal': products_subtotal,
+            'products_subtotal_formatted': currency.format(products_subtotal) if currency else f"{products_subtotal:,.0f} TZS",
             'free_delivery_threshold': free_thresh,
             'free_delivery_remaining': remaining,
             'has_free_delivery': remaining <= 0,
-        })
+        }
+        if warning:
+            payload['warning'] = warning
+        return request.make_json_response(payload)
 
     # Cart Drawer Quantity Update API
     @http.route('/stephans/api/cart_update', type='http', auth='public', website=True, csrf=False, methods=['POST'])
@@ -805,15 +837,58 @@ class StephansWebsitePages(http.Controller):
             except Exception:
                 order = None
 
-        if order and line_id is not None:
-            line = order.order_line.filtered(lambda l: l.id == line_id)
+        warning = None
+        if order and isinstance(line_id, int) and isinstance(quantity, int):
+            line = order.order_line.filtered(lambda l: l.id == line_id and not l.is_delivery)
             if line:
-                if quantity is not None and quantity <= 0:
+                if hasattr(order, '_cart_update_line_quantity'):
+                    # Odoo's cart service: caps to free stock (website_sale_stock),
+                    # recomputes pricelist prices and handles combo lines.
+                    result = order._cart_update_line_quantity(line_id, max(quantity, 0)) or {}
+                    warning = result.get('warning') or None
+                elif quantity <= 0:
                     line.unlink()
-                elif quantity is not None:
+                else:
                     line.product_uom_qty = quantity
 
-        return self.api_cart_status()
+        return self._cart_status_response(warning=warning)
+
+    # Add-to-Cart API for Ask Sky product cards (stock-checked via Odoo's cart service)
+    @http.route('/stephans/api/cart_add', type='http', auth='public', website=True, csrf=False, methods=['POST'])
+    def api_cart_add(self, **kw):
+        product_id = kw.get('product_id')
+        quantity = kw.get('quantity', 1)
+        if product_id is None and request.httprequest.data:
+            try:
+                body = json.loads(request.httprequest.data.decode('utf-8'))
+                product_id = body.get('product_id')
+                quantity = body.get('quantity', 1)
+            except Exception:
+                pass
+        try:
+            product_id = int(product_id) if product_id is not None else None
+            quantity = max(1, int(quantity or 1))
+        except (ValueError, TypeError):
+            product_id = None
+            quantity = 1
+
+        warning = None
+        if product_id:
+            website = getattr(request, 'website', None) or request.env['website'].get_current_website()
+            order = None
+            if website and hasattr(website, 'sale_get_order'):
+                order = website.sale_get_order(force_create=True)
+            elif website and hasattr(website, '_create_cart'):
+                order = getattr(request, 'cart', None) or website._create_cart()
+            if order:
+                if hasattr(order, '_cart_add'):
+                    res = order._cart_add(product_id=product_id, quantity=quantity) or {}
+                    warning = res.get('warning') or None
+                elif hasattr(order, '_cart_update'):
+                    res = order._cart_update(product_id=product_id, add_qty=quantity) or {}
+                    warning = res.get('warning') or None
+
+        return self._cart_status_response(warning=warning)
 
     @http.route(['/shop/dogs', '/shop/cats', '/shop/small-pets', '/shop/pet-food', '/shop/accessories'], type='http', auth='public', website=True)
     def shop_alias(self, **kw):
@@ -914,6 +989,28 @@ class StephansWebsitePages(http.Controller):
                 ('Cache-Control', 'public, max-age=3600'),
             ]
         )
+
+
+from odoo.addons.account.controllers.terms import TermsController as OdooTermsController
+
+
+# Bump when the terms text in views/pages.xml (terms_page) changes.
+TERMS_LAST_UPDATED = '28 November 2026'
+
+
+class StephansTermsOfUse(OdooTermsController):
+    """Replace account's invoice-terms page at /terms with our Terms of Use.
+
+    Overriding the core controller (rather than declaring a second /terms route)
+    guarantees ours wins; invoice/quotation links to /terms land here too.
+    """
+
+    @http.route('/terms', type='http', auth='public', website=True, sitemap=True)
+    def terms_conditions(self, **kwargs):
+        return request.render('stephans_website_theme.terms_page', {
+            'last_updated': TERMS_LAST_UPDATED,
+            'meta_description': "Terms of use for Stephan's Pet Store: orders, payments, delivery, returns, grooming, Paw Points, Ask Sky and your consumer rights in Tanzania.",
+        })
 
 
 from odoo.addons.web.controllers.home import Home as OdooWebHome

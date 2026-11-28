@@ -256,6 +256,8 @@ class StockPicking(models.Model):
             'lines': [{'product_id': int, 'qty': float}, ...]
         }
         """
+        user_name = self.env.user.name or "POS Cashier"
+        self = self.sudo()
         source_wh = self.env['stock.warehouse'].browse(payload.get('source_warehouse_id'))
         dest_wh = self.env['stock.warehouse'].browse(payload.get('destination_warehouse_id'))
         
@@ -279,6 +281,7 @@ class StockPicking(models.Model):
         for line in payload.get('lines', []):
             product = self.env['product.product'].browse(line['product_id'])
             move_ids.append((0, 0, {
+                'name': product.display_name or 'POS Stock Request',
                 'product_id': product.id,
                 'product_uom_qty': line['qty'],
                 'uom_id': product.uom_id.id,
@@ -290,7 +293,7 @@ class StockPicking(models.Model):
             'picking_type_id': picking_type.id if picking_type else False,
             'location_id': src_location.id,
             'location_dest_id': dest_location.id,
-            'origin': 'POS Stock Request',
+            'origin': f'POS Stock Request ({user_name})',
             'move_ids': move_ids,
             'custom_source_warehouse_id': source_wh.id,
             'custom_destination_warehouse_id': dest_wh.id,

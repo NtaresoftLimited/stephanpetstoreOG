@@ -17,13 +17,13 @@
             <field name="service_id" ref="grooming_service_standard"/>
             <field name="species">dog</field>
             <field name="size_category">medium</field>
-            <field name="price">70000</field>
+            <field name="price">60000</field>
         </record>
         <record id="price_standard_dog_large" model="grooming.price">
             <field name="service_id" ref="grooming_service_standard"/>
             <field name="species">dog</field>
             <field name="size_category">large</field>
-            <field name="price">80000</field>
+            <field name="price">60000</field>
         </record>
         <!-- Cat -->
         <record id="price_standard_cat_kitten" model="grooming.price">

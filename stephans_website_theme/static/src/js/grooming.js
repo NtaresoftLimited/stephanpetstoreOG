@@ -3,7 +3,7 @@
 
     const PRICES = {
         dog: {
-            standard: { small: 60000, medium: 70000, large: 80000 },
+            standard: { small: 60000, medium: 60000, large: 60000 },
             super_premium: { small: 80000, medium: 90000, large: 100000 },
         },
         cat: {
@@ -58,6 +58,62 @@
         const status = $("#grooming-form-status", root);
         const submitButton = $("#btn-submit", root);
         if (!tabs.length || !petType || !breed || !packageField) return;
+
+        const petSelect = $("[data-grooming-pet-select]", root);
+        if (petSelect) {
+            const trigger = $(".grooming-pet-select__trigger", petSelect);
+            const menu = $(".grooming-pet-select__menu", petSelect);
+            const valueBox = $(".grooming-pet-select__value", petSelect);
+            const options = $$("[role='option']", menu);
+
+            const closePetMenu = (returnFocus) => {
+                menu.hidden = true;
+                trigger.setAttribute("aria-expanded", "false");
+                petSelect.classList.remove("is-open");
+                if (returnFocus) trigger.focus();
+            };
+            const choosePet = (option) => {
+                petType.value = option.dataset.value;
+                valueBox.querySelector("img").src = option.dataset.icon;
+                valueBox.querySelector("span").textContent = option.dataset.label;
+                options.forEach((item) => item.setAttribute("aria-selected", item === option ? "true" : "false"));
+                closePetMenu(true);
+                petType.dispatchEvent(new Event("change", { bubbles: true }));
+            };
+            const syncPetVisual = () => {
+                const option = options.find((item) => item.dataset.value === petType.value);
+                if (!option) return;
+                valueBox.querySelector("img").src = option.dataset.icon;
+                valueBox.querySelector("span").textContent = option.dataset.label;
+                options.forEach((item) => item.setAttribute("aria-selected", item === option ? "true" : "false"));
+            };
+
+            trigger.addEventListener("click", () => {
+                const opening = menu.hidden;
+                menu.hidden = !opening;
+                trigger.setAttribute("aria-expanded", opening ? "true" : "false");
+                petSelect.classList.toggle("is-open", opening);
+                if (opening) (options.find((item) => item.getAttribute("aria-selected") === "true") || options[0]).focus();
+            });
+            options.forEach((option) => option.addEventListener("click", () => choosePet(option)));
+            petType.addEventListener("change", syncPetVisual);
+            menu.addEventListener("keydown", (event) => {
+                const index = options.indexOf(document.activeElement);
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    const step = event.key === "ArrowDown" ? 1 : -1;
+                    options[(index + step + options.length) % options.length].focus();
+                } else if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    if (index >= 0) choosePet(options[index]);
+                } else if (event.key === "Escape" || event.key === "Tab") {
+                    closePetMenu(event.key === "Escape");
+                }
+            });
+            document.addEventListener("click", (event) => {
+                if (!petSelect.contains(event.target)) closePetMenu(false);
+            });
+        }
 
         function updateDetails() {
             const pkg = packageField.value;

@@ -163,7 +163,7 @@
                                 <svg class="stephans-contact__icon" style="margin-top:4px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                 <span style="line-height:1.5;">
                                     <strong>Masaki:</strong> Mon–Sat 9:00 AM – 8:30 PM<br/>
-                                    <strong>Mikocheni:</strong> Mon–Sat 9:00 AM – 6:00 PM<br/>
+                                    <strong>Mikocheni:</strong> Mon–Fri 9:00 AM – 8:30 PM, Sat 10:00 AM – 8:30 PM<br/>
                                     <strong>Sunday:</strong> Closed (Delivery Available)
                                 </span>
                             </div>
@@ -176,7 +176,8 @@
                     <p>&#169; 2026 Stephan's Pet Store. All rights reserved.</p>
                     <div>
                         <a href="/return-policy">Return Policy</a>
-                        <a href="/terms">Terms &amp; Conditions</a>
+                        <a href="/terms">Terms of Use</a>
+                        <a href="/privacy">Privacy Policy</a>
                     </div>
                 </div>
             </div>

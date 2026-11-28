@@ -61,10 +61,20 @@ class WhatsappTransferWizard(models.TransientModel):
             "fileName": file_name
         }
         
+        ICP = self.env['ir.config_parameter'].sudo()
+        api_key = (
+            ICP.get_param('stephans_whatsapp.api_key')
+            or ICP.get_param('techovers_whatsapp.api_key')
+        )
+        if not api_key:
+            default_inst = self.env['whatsapp.instance'].sudo().get_default_instance() if 'whatsapp.instance' in self.env else False
+            if default_inst and default_inst.token:
+                api_key = default_inst.token
+
         headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.env['ir.config_parameter'].sudo().get_str('stephans_whatsapp.api_key') or ''}",
-            "User-Agent": "Odoo/18.0"
+            "Authorization": f"Bearer {api_key or ''}",
+            "User-Agent": "Odoo/20.0"
         }
         
         try:

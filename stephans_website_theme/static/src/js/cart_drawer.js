@@ -119,6 +119,25 @@
         });
     },
 
+    // Shows Odoo's stock warning (e.g. "only 3 available") above the cart items.
+    showCartWarning: function (message) {
+      var el = document.getElementById('stephans-cart-warning');
+      if (!message) {
+        if (el) el.remove();
+        return;
+      }
+      if (!el) {
+        var container = document.getElementById('stephans-cart-items-container');
+        if (!container || !container.parentNode) return;
+        el = document.createElement('div');
+        el.id = 'stephans-cart-warning';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'margin:8px 16px;padding:10px 12px;border-radius:8px;background:#fff4e5;color:#7a4a12;font-size:13px;line-height:1.4;';
+        container.parentNode.insertBefore(el, container);
+      }
+      el.textContent = message;
+    },
+
     updateCartItem: function (lineId, quantity) {
       var self = this;
       fetch('/stephans/api/cart_update', {
@@ -134,10 +153,12 @@
       })
         .then(function (res) { return res.json(); })
         .then(function (data) {
-          if (data.success) {
-            self.fetchCartStatus(false);
+          // cart_update returns the full cart status payload, so render it directly.
+          if (data && Array.isArray(data.lines)) {
+            self.renderCart(data);
+            self.showCartWarning(data.warning);
           } else {
-            console.warn('Cart update issue:', data.error);
+            self.fetchCartStatus(false);
           }
         })
         .catch(function (err) {
@@ -147,7 +168,12 @@
 
     renderCart: function (data) {
       var count = data.cart_quantity || 0;
-      var total = data.amount_total || 0;
+      // Product subtotal excludes delivery fees, so the free-delivery meter
+      // isn't pushed over the threshold by the delivery line itself.
+      var total = (data.products_subtotal != null ? data.products_subtotal : data.amount_total) || 0;
+      if (data.free_delivery_threshold) {
+        this.threshold = data.free_delivery_threshold;
+      }
       var lines = data.lines || [];
 
       // Update Header & Drawer Count Badges

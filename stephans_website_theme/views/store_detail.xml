@@ -229,12 +229,12 @@
                                     <div class="sp-info-content" style="width:100%;">
                                         <strong>Store Operating Hours</strong>
                                         <table class="sp-hours-table">
-                                            <tr><td>Monday</td><td>9:00 AM – 6:00 PM</td></tr>
-                                            <tr><td>Tuesday</td><td>9:00 AM – 6:00 PM</td></tr>
-                                            <tr><td>Wednesday</td><td>9:00 AM – 6:00 PM</td></tr>
-                                            <tr><td>Thursday</td><td>9:00 AM – 6:00 PM</td></tr>
-                                            <tr><td>Friday</td><td>9:00 AM – 6:00 PM</td></tr>
-                                            <tr><td>Saturday</td><td>9:00 AM – 6:00 PM</td></tr>
+                                            <tr><td>Monday</td><td>9:00 AM – 8:30 PM</td></tr>
+                                            <tr><td>Tuesday</td><td>9:00 AM – 8:30 PM</td></tr>
+                                            <tr><td>Wednesday</td><td>9:00 AM – 8:30 PM</td></tr>
+                                            <tr><td>Thursday</td><td>9:00 AM – 8:30 PM</td></tr>
+                                            <tr><td>Friday</td><td>9:00 AM – 8:30 PM</td></tr>
+                                            <tr><td>Saturday</td><td>10:00 AM – 8:30 PM</td></tr>
                                             <tr><td>Sunday</td><td class="sp-closed">Closed (Online Orders Dispatched)</td></tr>
                                         </table>
                                     </div>

@@ -14,15 +14,20 @@
             <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/shop.css?v=20.0.2.18.0"/>
             <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/cart_drawer.css?v=20.0.2.18.0"/>
             <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/search_modal.css?v=20.0.2.23.0"/>
-            <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/lucy_widget.css?v=20.0.2.18.0"/>
+            <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/lucy_widget.css?v=20.0.2.31.0"/>
+            <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/sky_welcome.css?v=20.0.2.31.0"/>
             <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/paw_points.css?v=20.0.2.19.0"/>
+            <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/store_hours_announcement.css?v=20.0.2.25.0"/>
+            <link rel="stylesheet" type="text/css" href="/stephans_website_theme/static/src/css/mobile_redesign.css?v=20.0.2.32.0"/>
 
             <!-- Stephan's Interactive Scripts -->
             <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/header.js?v=20.0.2.19.0"/>
-            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/cart_drawer.js?v=20.0.2.19.0"/>
+            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/cart_drawer.js?v=20.0.2.31.0"/>
             <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/search_modal.js?v=20.0.2.23.0"/>
-            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/lucy_widget.js?v=20.0.2.19.0"/>
+            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/lucy_widget.js?v=20.0.2.31.0"/>
+            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/sky_welcome.js?v=20.0.2.31.0"/>
             <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/paw_points.js?v=20.0.2.19.0"/>
+            <script type="text/javascript" defer="defer" src="/stephans_website_theme/static/src/js/store_hours_announcement.js?v=20.0.2.26.0"/>
         </xpath>
 
         <!-- Replace Standard Header with Stephan's Custom Header -->
@@ -37,6 +42,7 @@
             <t t-call="stephans_website_theme.stephans_search_modal"/>
             <t t-call="stephans_website_theme.stephans_lucy_widget"/>
             <t t-call="stephans_website_theme.stephans_paw_points_modal"/>
+            <t t-call="stephans_website_theme.stephans_store_hours_announcement"/>
         </xpath>
     </template>
 </odoo>

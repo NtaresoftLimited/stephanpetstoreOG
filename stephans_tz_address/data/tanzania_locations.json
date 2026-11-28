@@ -1,0 +1,64 @@
+{
+  "country_code": "TZ",
+  "version": "2026.11",
+  "notes": "Master list of Tanzania regions (ISO 3166-2:TZ codes 01-31), their districts / main towns, and Dar es Salaam areas grouped by district. Seeded into res.country.state / res.city by stephans_tz_address on every install/upgrade. Seeding only CREATES missing cities (matched by name + region); it never renames or deletes, so edits made in Contacts > Configuration > Cities are kept. Dar es Salaam areas are stored as 'Area, District' (e.g. 'Sinza, Ubungo').",
+  "default_region_code": "02",
+  "regions": [
+    {"code": "01", "name": "Arusha", "cities": ["Arusha", "Arumeru", "Karatu", "Longido", "Meru", "Monduli", "Ngorongoro", "Usa River"]},
+    {
+      "code": "02",
+      "name": "Dar es Salaam",
+      "districts": [
+        {
+          "name": "Kinondoni",
+          "areas": ["Masaki", "Oysterbay", "Mikocheni", "Msasani", "Regent Estate", "Namanga", "Mbezi Beach", "Mbezi Africana", "Kawe", "Mwananyamala", "Kijitonyama", "Mwenge", "Makumbusho", "Ada Estate", "Mlalakuwa", "Tegeta", "Salasala", "Madale", "Bunju", "Mbweni", "Kunduchi", "Wazo", "Mabwepande", "Magomeni", "Hananasif", "Mzimuni", "Tandale", "Ndugumbi", "Kigogo"]
+        },
+        {
+          "name": "Ubungo",
+          "areas": ["Ubungo", "Sinza", "Manzese", "Mburahati", "Mabibo", "Makuburi", "Kimara", "Mbezi", "Goba", "Kibamba", "Kwembe", "Saranga", "Msigani", "Makongo", "Changanyikeni"]
+        },
+        {
+          "name": "Ilala",
+          "areas": ["City Centre", "Kariakoo", "Upanga", "Kisutu", "Kivukoni", "Gerezani", "Mnazi Mmoja", "Jangwani", "Mchikichini", "Ilala", "Buguruni", "Vingunguti", "Tabata", "Segerea", "Kinyerezi", "Ukonga", "Kipawa", "Kiwalani", "Gongo la Mboto", "Pugu", "Majohe", "Kivule", "Chanika", "Kitunda"]
+        },
+        {
+          "name": "Temeke",
+          "areas": ["Temeke", "Chang'ombe", "Kurasini", "Keko", "Miburani", "Azimio", "Sandali", "Tandika", "Mtoni", "Yombo Vituka", "Makangarawe", "Mbagala", "Kiburugwa", "Mianzini", "Kijichi", "Buza", "Toangoma", "Charambe"]
+        },
+        {
+          "name": "Kigamboni",
+          "areas": ["Kigamboni", "Kibada", "Vijibweni", "Tungi", "Mjimwema", "Gezaulole", "Somangila", "Kimbiji", "Kisarawe II", "Pemba Mnazi"]
+        }
+      ]
+    },
+    {"code": "03", "name": "Dodoma", "cities": ["Dodoma", "Bahi", "Chamwino", "Chemba", "Kondoa", "Kongwa", "Mpwapwa"]},
+    {"code": "04", "name": "Iringa", "cities": ["Iringa", "Kilolo", "Mufindi", "Mafinga"]},
+    {"code": "05", "name": "Kagera", "cities": ["Bukoba", "Biharamulo", "Karagwe", "Kyerwa", "Missenyi", "Muleba", "Ngara"]},
+    {"code": "06", "name": "Pemba North", "cities": ["Wete", "Micheweni", "Konde"]},
+    {"code": "07", "name": "Zanzibar North", "cities": ["Mkokotoni", "Nungwi", "Kendwa", "Mahonda"]},
+    {"code": "08", "name": "Kigoma", "cities": ["Kigoma", "Ujiji", "Buhigwe", "Kakonko", "Kasulu", "Kibondo", "Uvinza"]},
+    {"code": "09", "name": "Kilimanjaro", "cities": ["Moshi", "Hai", "Mwanga", "Rombo", "Same", "Siha", "Marangu"]},
+    {"code": "10", "name": "Pemba South", "cities": ["Chake Chake", "Mkoani"]},
+    {"code": "11", "name": "Zanzibar South", "cities": ["Koani", "Makunduchi", "Paje", "Jambiani", "Michamvi", "Kizimkazi"]},
+    {"code": "12", "name": "Lindi", "cities": ["Lindi", "Kilwa Masoko", "Liwale", "Nachingwea", "Ruangwa"]},
+    {"code": "13", "name": "Mara", "cities": ["Musoma", "Bunda", "Butiama", "Rorya", "Serengeti", "Mugumu", "Tarime"]},
+    {"code": "14", "name": "Mbeya", "cities": ["Mbeya", "Chunya", "Kyela", "Mbarali", "Rujewa", "Rungwe", "Tukuyu", "Busokelo"]},
+    {"code": "15", "name": "Zanzibar Urban West", "cities": ["Zanzibar City", "Stone Town", "Fumba", "Mwanakwerekwe", "Mbweni", "Kiembe Samaki", "Bububu"]},
+    {"code": "16", "name": "Morogoro", "cities": ["Morogoro", "Gairo", "Ifakara", "Kilombero", "Kilosa", "Malinyi", "Mvomero", "Mahenge", "Ulanga"]},
+    {"code": "17", "name": "Mtwara", "cities": ["Mtwara", "Masasi", "Nanyumbu", "Newala", "Tandahimba"]},
+    {"code": "18", "name": "Mwanza", "cities": ["Mwanza", "Nyamagana", "Ilemela", "Kwimba", "Magu", "Misungwi", "Sengerema", "Buchosa", "Ukerewe"]},
+    {"code": "19", "name": "Pwani", "cities": ["Kibaha", "Bagamoyo", "Chalinze", "Kibiti", "Kisarawe", "Mafia", "Mkuranga", "Rufiji"]},
+    {"code": "20", "name": "Rukwa", "cities": ["Sumbawanga", "Kalambo", "Nkasi"]},
+    {"code": "21", "name": "Ruvuma", "cities": ["Songea", "Madaba", "Mbinga", "Namtumbo", "Nyasa", "Tunduru"]},
+    {"code": "22", "name": "Shinyanga", "cities": ["Shinyanga", "Kahama", "Kishapu", "Msalala", "Ushetu"]},
+    {"code": "23", "name": "Singida", "cities": ["Singida", "Ikungi", "Iramba", "Itigi", "Manyoni", "Mkalama"]},
+    {"code": "24", "name": "Tabora", "cities": ["Tabora", "Igunga", "Kaliua", "Nzega", "Sikonge", "Urambo", "Uyui"]},
+    {"code": "25", "name": "Tanga", "cities": ["Tanga", "Handeni", "Kilindi", "Korogwe", "Lushoto", "Mkinga", "Muheza", "Pangani"]},
+    {"code": "26", "name": "Manyara", "cities": ["Babati", "Hanang", "Katesh", "Kiteto", "Mbulu", "Simanjiro", "Orkesumet"]},
+    {"code": "27", "name": "Geita", "cities": ["Geita", "Bukombe", "Chato", "Mbogwe", "Nyang'hwale"]},
+    {"code": "28", "name": "Katavi", "cities": ["Mpanda", "Mlele", "Inyonga", "Mpimbwe", "Nsimbo", "Tanganyika"]},
+    {"code": "29", "name": "Njombe", "cities": ["Njombe", "Ludewa", "Makambako", "Makete", "Wanging'ombe"]},
+    {"code": "30", "name": "Simiyu", "cities": ["Bariadi", "Busega", "Itilima", "Maswa", "Meatu"]},
+    {"code": "31", "name": "Songwe", "cities": ["Vwawa", "Mbozi", "Ileje", "Momba", "Mkwajuni", "Tunduma"]}
+  ]
+}

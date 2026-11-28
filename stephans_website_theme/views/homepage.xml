@@ -6,7 +6,7 @@
             <t t-set="meta_description">Shop premium pet food, accessories and toys, or book professional pet grooming at Stephan's Pet Store in Masaki and Mikocheni, Dar es Salaam.</t>
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
-            <main id="wrap" class="oe_structure stephans-theme">
+            <main id="wrap" class="oe_structure stephans-theme stephans-home">
                 <style>
                     #wrapwrap > header#top,
                     #wrapwrap > header.o_header_standard,
@@ -25,6 +25,7 @@
                     <div class="stephans-hero__content">
                         <p class="stephans-kicker stephans-kicker--light">Happy Pet. Happy Home.</p>
                         <h1>Everything Your Pet Deserves.</h1>
+                        <p class="sm-only stephans-hero__intro">Food, treats, toys and professional grooming at our Masaki and Mikocheni stores, or delivered across Dar es Salaam.</p>
                         <div class="stephans-hero__actions">
                             <a class="stephans-button stephans-button--dark" href="/shop"><img src="/stephans_website_theme/static/src/images/icons/icon-shopping-bag.png" alt=""/>Shop Collection</a>
                             <a class="stephans-button stephans-button--outline" href="/grooming"><img src="/stephans_website_theme/static/src/images/icons/calendar-stephans.svg" alt=""/>Book Grooming</a>
@@ -91,8 +92,16 @@
                     </div>
                 </section>
 
+                <section class="sm-only stephans-paw-card" aria-label="Paw Points">
+                    <div class="stephans-container"><div class="stephans-paw-card__box">
+                        <img src="/stephans_wallet_rewards/static/src/img/paw-points-coin.png" alt="" width="48" height="48" loading="lazy"/>
+                        <div><h2>Earn rewards on every order</h2><p>1 Paw Point for every TSh 1,000 you spend, in store or online. Every 100 points is TSh 5,000 off.</p></div>
+                        <a class="stephans-paw-card__cta" href="/web/login/whatsapp" data-paw-popup-trigger="1">Join with WhatsApp</a>
+                    </div></div>
+                </section>
+
                 <section class="stephans-grooming">
-                    <div class="stephans-container"><div class="stephans-grooming__content"><p class="stephans-kicker">Grooming Studio</p><h2>Professional<br/>Grooming</h2><p>Every appointment is tailored to your pet, with gentle handling and experienced groomers.</p><a class="stephans-button stephans-button--dark" href="/grooming">Book Appointment <img src="/stephans_website_theme/static/src/images/icons/calendar-stephans.svg" alt=""/></a></div></div>
+                    <div class="stephans-container"><div class="stephans-grooming__content"><p class="stephans-kicker">Grooming Studio</p><h2>Professional<br/>Grooming</h2><p>Every appointment is tailored to your pet, with gentle handling and experienced groomers.</p><div class="sm-only stephans-grooming__prices" t-if="grooming_from"><div t-if="grooming_from.get('essential')"><span>Essential</span><b>from TSh <t t-out="grooming_from['essential']"/></b></div><div t-if="grooming_from.get('signature')"><span>Signature</span><b>from TSh <t t-out="grooming_from['signature']"/></b></div></div><div class="sm-only stephans-grooming__studios"><span><img src="/stephans_website_theme/static/src/images/icons/icon-location.png" alt="" width="15" height="15"/>Masaki</span><span><img src="/stephans_website_theme/static/src/images/icons/icon-location.png" alt="" width="15" height="15"/>Mikocheni</span></div><a class="stephans-button stephans-button--dark" href="/grooming">Book Appointment <img src="/stephans_website_theme/static/src/images/icons/calendar-stephans.svg" alt=""/></a><a class="sm-only stephans-grooming__more" href="/grooming#packages-grid">See packages and prices &#8594;</a></div></div>
                 </section>
 
                 <section class="stephans-section stephans-reviews">

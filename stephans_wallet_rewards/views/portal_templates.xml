@@ -137,89 +137,84 @@
     <!-- 2. Customer Portal Dashboard with Paw Points (Minimalist & Plain Native) -->
     <template id="portal_my_home_stephans_dashboard" name="Stephan's Customer Portal Dashboard" inherit_id="portal.portal_my_home" priority="5">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-            <div class="stephans-portal-dashboard mb-3">
-                <div class="stephans-dashboard-grid">
-                    <!-- CARD 1: PAW POINTS -->
-                    <div class="stephans-dash-card">
-                        <div class="stephans-dash-card__top">
-                            <img src="/stephans_wallet_rewards/static/src/img/paw-points.webp" alt="" class="stephans-dash-card__icon"/>
-                            <span class="stephans-dash-card__title">Paw Points</span>
-                        </div>
-                        <div class="stephans-dash-card__metric">
-                            <span class="stephans-dash-card__num" t-out="paw_points_formatted or '0'">0</span>
-                            <span class="stephans-dash-card__unit">Points</span>
-                        </div>
-                        <div class="stephans-dash-card__sub">
-                            Worth <strong>TZS <t t-out="paw_points_value or '0'"/></strong> in vouchers
-                        </div>
-                        <div class="stephans-dash-card__progress-wrap">
-                            <div class="stephans-dash-bar">
-                                <div class="stephans-dash-bar__fill" t-attf-style="width: #{paw_points_progress or 0}%;"></div>
-                            </div>
-                        </div>
-                        <div class="stephans-dash-card__footer">
-                            <a href="/my/wallet" class="stephans-dash-card__btn">
-                                <span>Points History</span>
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- CARD 2: SKY WALLET -->
-                    <div class="stephans-dash-card">
-                        <div class="stephans-dash-card__top">
-                            <img src="/stephans_wallet_rewards/static/src/img/sky-wallet.webp" alt="" class="stephans-dash-card__icon"/>
-                            <span class="stephans-dash-card__title">Sky Wallet</span>
-                        </div>
-                        <div class="stephans-dash-card__metric">
-                            <span class="stephans-dash-card__unit">TZS</span>
-                            <span class="stephans-dash-card__num" t-out="wallet_amount_only or '0'">0</span>
-                        </div>
-                        <div class="stephans-dash-card__sub">
-                            Available Balance
-                        </div>
-                        <div class="stephans-dash-card__note">
-                            Top up in store or via WhatsApp
-                        </div>
-                        <div class="stephans-dash-card__footer">
-                            <a href="/my/wallet" class="stephans-dash-card__btn stephans-dash-card__btn--dark">
-                                <span>Wallet Activity</span>
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- CARD 3: PET CARE & GROOMING -->
-                    <div class="stephans-dash-card">
-                        <div class="stephans-dash-card__top">
-                            <img src="/grooming/static/src/img/pet-dog.webp" alt="" class="stephans-dash-card__icon"/>
-                            <span class="stephans-dash-card__title">My Pets &amp; Care</span>
-                        </div>
-                        <div class="stephans-dash-card__metric">
-                            <span class="stephans-dash-card__num" t-out="pets_count or 0">0</span>
-                            <span class="stephans-dash-card__unit">Pets</span>
-                        </div>
-                        <div class="stephans-dash-card__sub">
-                            <t t-if="upcoming_appointment">
-                                Next: <strong t-out="upcoming_appointment.pet_name"/> (<t t-out="upcoming_appointment.appointment_date.strftime('%d %b')"/>)
-                            </t>
-                            <t t-else="">
-                                Schedule your next grooming
-                            </t>
-                        </div>
-                        <div class="stephans-dash-card__footer">
-                            <a t-if="upcoming_appointment" href="/my/grooming" class="stephans-dash-card__btn">
-                                <span>View Appointment</span>
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
-                            <a t-else="" href="/grooming" class="stephans-dash-card__btn">
-                                <span>Book Grooming</span>
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                            </a>
-                        </div>
+            <!-- Option 1 "Card" account dashboard. Values come from SkyWalletPortal.home()
+                 (controllers/portal.py); every number follows the Paw Points rules in
+                 data/loyalty_data.xml (1 pt per TSh 1,000; 100 pts = TSh 5,000 voucher). -->
+            <link rel="stylesheet" href="/stephans_wallet_rewards/static/src/css/account_dashboard.css?v=20.0.1.2.0"/>
+            <section class="spa" aria-label="Your Stephan's account">
+                <div class="spa-greet">
+                    <span class="spa-avatar" aria-hidden="true" t-out="account_initial or 'S'"/>
+                    <div>
+                        <h2 class="spa-hello">Habari<t t-if="account_first_name">, <t t-out="account_first_name"/></t></h2>
+                        <p class="spa-sub">Paw Points member · My account</p>
                     </div>
                 </div>
-            </div>
+
+                <div class="spa-balance">
+                    <div class="spa-balance__main">
+                        <p class="spa-label"><img src="/stephans_wallet_rewards/static/src/img/account/points.png" alt="" width="16" height="16"/>Paw Points balance</p>
+                        <p class="spa-amount"><t t-out="paw_points_formatted or '0'"/><span class="spa-amount__unit">pts</span></p>
+                        <p class="spa-worth" t-if="paw_vouchers">TSh <t t-out="paw_vouchers_value"/> in vouchers ready to use</p>
+                        <p class="spa-worth" t-else="">Collect <t t-out="paw_points_to_next or 100"/> more points for your first TSh <t t-out="paw_voucher_value or '5,000'"/> voucher</p>
+                        <div class="spa-bar" role="progressbar" aria-label="Progress to next voucher" aria-valuemin="0" aria-valuemax="100" t-att-aria-valuenow="paw_points_progress or 0">
+                            <i t-attf-style="width: #{paw_points_progress or 0}%;"/>
+                        </div>
+                        <p class="spa-next" t-if="paw_vouchers"><t t-out="paw_points_to_next or 100"/> pts to your next TSh <t t-out="paw_voucher_value or '5,000'"/> voucher</p>
+                    </div>
+
+                    <div class="spa-till" t-if="till_qr">
+                        <img t-att-src="till_qr" alt="QR code with your phone number for the till" width="76" height="76"/>
+                        <span class="spa-till__label">Show at till</span>
+                        <span class="spa-till__phone" t-out="till_phone_display"/>
+                    </div>
+                    <a class="spa-till spa-till--add" t-else="" href="/my/account">
+                        <span class="spa-till__label">Add your phone</span>
+                        <span class="spa-till__phone">to earn points at the till</span>
+                    </a>
+
+                    <a class="spa-walletrow" href="/my/wallet">
+                        <img src="/stephans_wallet_rewards/static/src/img/sky-wallet.png" alt="" width="20" height="20"/>
+                        <span>Sky Wallet</span>
+                        <b>TSh <t t-out="wallet_amount_only or '0'"/></b>
+                    </a>
+                </div>
+
+                <nav class="spa-actions" aria-label="Shortcuts">
+                    <a href="/grooming"><span class="spa-ai"><img src="/stephans_wallet_rewards/static/src/img/account/grooming.png" alt="" width="26" height="26"/></span>Grooming</a>
+                    <a href="/shop"><span class="spa-ai"><img src="/stephans_wallet_rewards/static/src/img/account/shop.png" alt="" width="26" height="26"/></span>Shop</a>
+                    <a href="/stores"><span class="spa-ai"><img src="/stephans_wallet_rewards/static/src/img/account/branches.png" alt="" width="26" height="26"/></span>Branches</a>
+                    <a href="/my/pets"><span class="spa-ai"><img src="/stephans_wallet_rewards/static/src/img/account/pets.png" alt="" width="26" height="26"/></span>My pets<t t-if="pets_count"> (<t t-out="pets_count"/>)</t></a>
+                </nav>
+
+                <a class="spa-upcoming" t-if="next_groom" t-att-href="next_groom['url']">
+                    <span class="spa-ui"><img src="/stephans_wallet_rewards/static/src/img/account/grooming.png" alt="" width="21" height="21"/></span>
+                    <span class="spa-upcoming__text">
+                        <strong>Next groom: <t t-out="next_groom['pet']"/></strong>
+                        <small t-out="next_groom['when']"/>
+                    </span>
+                    <svg class="spa-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a class="spa-upcoming" t-else="" href="/grooming">
+                    <span class="spa-ui"><img src="/stephans_wallet_rewards/static/src/img/account/grooming.png" alt="" width="21" height="21"/></span>
+                    <span class="spa-upcoming__text">
+                        <strong>Book a groom</strong>
+                        <small>Masaki or Mikocheni · earn Paw Points</small>
+                    </span>
+                    <svg class="spa-chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+
+                <div class="spa-activity">
+                    <div class="spa-sec"><h3>Recent activity</h3><a href="/my/wallet">See all</a></div>
+                    <t t-if="paw_activity">
+                        <div class="spa-row" t-foreach="paw_activity" t-as="row">
+                            <span class="spa-ri"><img t-attf-src="/stephans_wallet_rewards/static/src/img/account/#{row['icon']}.png" alt="" width="21" height="21"/></span>
+                            <span class="spa-rt"><span t-out="row['title']"/><small t-out="row['subtitle']"/></span>
+                            <b t-attf-class="spa-pts spa-pts--#{row['kind']}" t-out="row['points']"/>
+                        </div>
+                    </t>
+                    <p class="spa-empty" t-else="">Your Paw Points activity will appear here after your first purchase.</p>
+                </div>
+            </section>
         </xpath>
     </template>
 </odoo>

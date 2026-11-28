@@ -258,7 +258,7 @@
 /* Booking Form Section */
 .grooming-booking-section {
   padding: 64px 0 96px;
-  max-width: 960px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
@@ -269,6 +269,8 @@
   text-align: center;
   margin: 0 0 44px;
 }
+
+.grooming-booking-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}.grooming-holiday-card{position:sticky;top:104px;padding:22px;border:1px solid #e8ddd3;border-radius:18px;background:#fffdfb;box-shadow:0 14px 36px rgba(62,38,22,.07)}.grooming-holiday-card__eyebrow{margin-bottom:7px;color:#c77e35;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.grooming-holiday-card h3{margin:0;color:#2b241f;font:600 24px/1.15 "Playfair Display",Georgia,serif}.grooming-holiday-card__intro{margin:10px 0 17px;color:#756b64;font-size:12px;line-height:1.5}.grooming-holiday-card__rows{border-top:1px solid #eee4dc}.grooming-holiday-card__rows>div{padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #eee4dc}.grooming-holiday-card time b,.grooming-holiday-card time span{display:block}.grooming-holiday-card time b{color:#342a24;font-size:11px}.grooming-holiday-card time span{margin-top:2px;color:#8a7e76;font-size:9px}.grooming-holiday-card__rows>div>strong{flex:none;padding:5px 7px;border-radius:999px;font-size:9px;text-transform:uppercase}.grooming-holiday-card .is-open{background:#eaf5ee;color:#28704d}.grooming-holiday-card .is-closed{background:#faeae7;color:#9e4038}.grooming-holiday-card__resume{margin-top:14px;padding:11px;display:flex;align-items:center;gap:9px;border-radius:11px;background:#f7efe7;color:#65452e}.grooming-holiday-card__resume>span{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#c77e35;color:#fff;font-size:11px}.grooming-holiday-card__resume p{margin:0;font-size:10px;line-height:1.45}.grooming-holiday-card__whatsapp{margin-top:12px;min-height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;background:#4a2816;color:#fff!important;font-size:11px;font-weight:750;text-decoration:none!important}.grooming-holiday-card__whatsapp:hover{background:#321a0e}
 
 .grooming-form-grid {
   display: grid;
@@ -306,6 +308,8 @@
   background-color: #ffffff;
   box-shadow: 0 0 0 2px rgba(199, 126, 53, 0.15);
 }
+
+.grooming-pet-select{position:relative;width:100%;min-width:0}.grooming-pet-select__native{position:absolute!important;left:0!important;bottom:0!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;opacity:0!important}.grooming-pet-select__trigger{width:100%;height:52px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;border:1px solid #e8e0d8;border-radius:12px;background:#fff;color:#222;font:500 14px/1.2 inherit;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease}.grooming-pet-select__trigger:focus-visible,.grooming-pet-select.is-open .grooming-pet-select__trigger{outline:0;border-color:#c77e35;box-shadow:0 0 0 3px rgba(199,126,53,.13)}.grooming-pet-select__value,.grooming-pet-select__menu button{display:flex;align-items:center;gap:10px;min-width:0}.grooming-pet-select__value img{display:block!important;width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;object-fit:contain!important;flex:0 0 26px}.grooming-pet-select__menu img{display:block!important;width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;object-fit:contain!important;flex:0 0 24px}.grooming-pet-select__chevron{width:8px;height:8px;margin-right:3px;border-right:2px solid #8b817a;border-bottom:2px solid #8b817a;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}.grooming-pet-select.is-open .grooming-pet-select__chevron{transform:rotate(225deg) translate(-2px,-2px)}.grooming-pet-select__menu{position:absolute!important;z-index:50!important;top:calc(100% + 7px)!important;right:0!important;left:0!important;width:100%!important;max-height:220px!important;margin:0!important;padding:6px!important;overflow:auto!important;border:1px solid #e4d9cf!important;border-radius:14px!important;background:#fff!important;box-shadow:0 16px 36px rgba(54,34,20,.16)!important}.grooming-pet-select__menu[hidden]{display:none!important}.grooming-pet-select__menu button{width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#2b241f;font:500 14px/1.2 inherit;text-align:left;cursor:pointer}.grooming-pet-select__menu button:hover,.grooming-pet-select__menu button:focus-visible{outline:0;background:#f8f1ea}.grooming-pet-select__menu button[aria-selected="true"]{background:#f3e7dc;color:#8f4d25;font-weight:700}
 
 .grooming-date-wrapper {
   position: relative;
@@ -610,6 +614,9 @@
 
 /* Responsive */
 @media (max-width: 900px) {
+  .grooming-booking-layout {grid-template-columns: 1fr;}
+  .grooming-holiday-card {position: static;}
+  .grooming-holiday-card__rows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;}
   .grooming-policy-box {
     flex-direction: column;
     gap: 24px;
@@ -620,6 +627,8 @@
 }
 
 @media (max-width: 767px) {
+  .grooming-holiday-card {padding:18px;}
+  .grooming-holiday-card__rows {grid-template-columns:1fr;}
   .grooming-header {
     padding-top: 50px;
     padding-bottom: 28px;

@@ -12,6 +12,18 @@
             <field name="active">True</field>
         </record>
 
+        <!-- CRON: WhatsApp alert to the branch for each new online booking.
+             Woken immediately by _queue_branch_alert(); the 5-minute interval is the retry loop. -->
+        <record id="ir_cron_grooming_branch_alerts" model="ir.cron">
+            <field name="name">Grooming: WhatsApp Alert to Branch for Online Bookings</field>
+            <field name="model_id" ref="model_grooming_appointment"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_send_branch_alerts()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
+
         <!-- CRON for Auto-Releasing Unclaimed Walk-in Buffer Slots at 6:00 PM for Next Day -->
         <record id="ir_cron_release_walkin_slots" model="ir.cron">
             <field name="name">Grooming: Auto-Release Unclaimed Walk-in Buffer Slots (Daily 6PM)</field>

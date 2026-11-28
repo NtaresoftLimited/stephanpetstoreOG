@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Pet Grooming Services',
-    'version': '20.0.1.0.5',
+    'version': '20.0.1.0.7',
     'category': 'Services',
     'summary': 'Pet grooming appointment booking and management for Odoo 20',
     'description': """

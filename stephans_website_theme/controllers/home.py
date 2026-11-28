@@ -112,6 +112,28 @@ class StephansWebsiteHome(http.Controller):
             env.cr.execute(fast_best_sellers_sql, (last_month_start, last_month_start, target_count))
             top_ids = [row[0] for row in env.cr.fetchall()]
 
+            # Optional dynamic weekly spotlight (auto-expires after stephans.weekly_spotlight_until)
+            icp = env["ir.config_parameter"].sudo()
+            raw_spotlight = (icp.get_param("stephans.weekly_spotlight_product_ids") or "").strip()
+            until_str = (icp.get_param("stephans.weekly_spotlight_until") or "").strip()
+            spotlight_active = bool(raw_spotlight)
+            if spotlight_active and until_str:
+                try:
+                    spotlight_active = now.date() <= datetime.strptime(until_str, "%Y-%m-%d").date()
+                except ValueError:
+                    spotlight_active = False
+            if spotlight_active:
+                wanted_ids = [int(x) for x in raw_spotlight.split(",") if x.strip().isdigit()]
+                if wanted_ids:
+                    ProductTemplate = env["product.template"].sudo()
+                    valid_spotlight = []
+                    for pid in wanted_ids:
+                        p = ProductTemplate.browse(pid).exists()
+                        if p and p.active and p.sale_ok and p.is_published and p.list_price > 0 and p.image_128 and p.qty_available > 0:
+                            valid_spotlight.append(pid)
+                    if valid_spotlight:
+                        top_ids = (valid_spotlight + [i for i in top_ids if i not in valid_spotlight])[:target_count]
+
             ProductTemplate = env["product.template"].sudo()
             selected = list(ProductTemplate.browse(top_ids))
 
@@ -136,6 +158,25 @@ class StephansWebsiteHome(http.Controller):
             _logger.exception("Could not build Stephan's live best-seller slides")
             return []
 
+    @staticmethod
+    def _grooming_from_prices():
+        """Lowest Essential / Signature price across all pets, from the live grooming price list.
+
+        Used by the phone-only grooming card on the homepage. Same source as /grooming.
+        """
+        try:
+            from .grooming import StephansGroomingWebsite
+            prices = StephansGroomingWebsite._get_website_prices()
+            result = {}
+            for key, label in (("standard", "essential"), ("super_premium", "signature")):
+                values = [p for species in prices.values() for p in (species.get(key) or {}).values() if p]
+                if values:
+                    result[label] = f"{min(values):,.0f}"
+            return result
+        except Exception:
+            _logger.exception("Could not read grooming prices for the homepage")
+            return {}
+
     @http.route("/", type="http", auth="public", website=True, sitemap=True)
     def homepage(self, **kwargs):
         if request.httprequest.host.split(':')[0] == 'stephanspetstore.co.tz':
@@ -143,6 +184,7 @@ class StephansWebsiteHome(http.Controller):
         force_refresh = bool(kwargs.get('refresh_cache') or kwargs.get('nocache'))
         return request.render("stephans_website_theme.stephans_preview_page", {
             "product_slides": self._get_balanced_product_slides(max_slides=4, force_refresh=force_refresh),
+            "grooming_from": self._grooming_from_prices(),
             "additional_title": "Premium Pet Store & Grooming in Tanzania",
             "meta_description": "Shop premium pet food, accessories and toys, or book professional pet grooming at Stephan's Pet Store in Masaki and Mikocheni, Dar es Salaam.",
         })

@@ -181,5 +181,5 @@ class StephansWebsiteSeo(Website):
     def store_mikocheni(self, **kw):
         return request.render('stephans_website_theme.store_mikocheni_page', {
             'additional_title': "Stephan's Pet Store Mikocheni | Pet Supplies & Food Dar es Salaam",
-            'meta_description': "Visit Stephan's Pet Store in Mikocheni at 59 Mikocheni A. Comprehensive pet food, grooming supplies, veterinary essentials, and accessories. Open Mon–Sat 9:00 AM – 6:00 PM.",
+            'meta_description': "Visit Stephan's Pet Store in Mikocheni at 59 Mikocheni A. Comprehensive pet food, grooming supplies, veterinary essentials, and accessories. Open Mon–Fri 9:00 AM – 8:30 PM, Sat 10:00 AM – 8:30 PM.",
         })
