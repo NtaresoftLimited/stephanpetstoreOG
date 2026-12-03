@@ -4,6 +4,13 @@ from odoo.exceptions import ValidationError
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    def action_archive(self):
+        # Automatically uncheck available_in_pos so active POS sessions never block archiving
+        pos_templates = self.filtered(lambda p: p.available_in_pos)
+        if pos_templates:
+            pos_templates.sudo().write({'available_in_pos': False})
+        return super().action_archive()
+
     @api.constrains('list_price', 'image_1920', 'categ_id', 'type', 'is_storable')
     def _check_required_fields_for_save(self):
         if self.env.context.get('install_mode'):

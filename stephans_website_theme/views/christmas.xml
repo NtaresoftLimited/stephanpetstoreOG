@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="christmas_product_card" name="Christmas Product Card">
+        <article class="sp-xmas-card" t-att-data-product-template-id="product['id']">
+            <div class="sp-xmas-card__badges">
+                <span t-if="is_featured" class="sp-xmas-badge sp-xmas-badge--featured">Featured <t t-out="'0' + str(card_index)"/></span>
+                <span t-if="product['has_promo']" class="sp-xmas-badge sp-xmas-badge--promo">-<t t-out="product['discount_pct']"/>%</span>
+            </div>
+            <a t-att-href="product['url']" class="sp-christmas-product-image">
+                <img t-att-src="product['image_url']" t-att-alt="product['name']" loading="lazy"/>
+            </a>
+            <div class="sp-xmas-card__meta">
+                <small t-out="category_name"/>
+                <span class="sp-xmas-stock-pill" t-out="product['stock_badge']"/>
+            </div>
+            <h3><a t-att-href="product['url']" t-out="product['name']"/></h3>
+            <div class="sp-xmas-card__pricing">
+                <strong class="sp-xmas-price-current">
+                    TZS <t t-out="'{:,.0f}'.format(product['effective_price'])"/>
+                </strong>
+                <del t-if="product['has_promo']" class="sp-xmas-price-original">
+                    TZS <t t-out="'{:,.0f}'.format(product['list_price'])"/>
+                </del>
+            </div>
+            <div class="sp-xmas-card__dates">Offer valid: <t t-out="product['campaign_dates']"/></div>
+            <div class="sp-xmas-card__actions">
+                <button t-if="product['variant_id']"
+                        type="button"
+                        class="sp-xmas-btn-cart"
+                        data-sp-cart-add="1"
+                        t-att-data-product-id="product['variant_id']"
+                        t-att-data-product-template-id="product['id']"
+                        t-att-data-price="product['effective_price']">
+                    Add to cart
+                </button>
+                <a t-else="" t-att-href="product['url']" class="sp-xmas-btn-cart">View offer</a>
+                <a t-att-href="product['whatsapp_url']"
+                   class="sp-xmas-btn-wa"
+                   target="_blank"
+                   rel="noopener"
+                   title="Order via WhatsApp">
+                    WhatsApp
+                </a>
+            </div>
+        </article>
+    </template>
+
+    <template id="christmas_service_strip" name="Christmas Service, Pickup, Paw Points &amp; Holiday Hours">
+        <section class="sp-christmas-service">
+            <div class="stephans-container sp-xmas-service-grid">
+                <div class="sp-xmas-info-box">
+                    <span class="sp-xmas-info-kicker">DELIVERY &amp; CUTOFF</span>
+                    <strong>Same-day Dar es Salaam delivery</strong>
+                    <p>Order and confirm before <strong>5:00 PM</strong> for same-day Dar delivery. <strong>Free delivery</strong> on orders over <strong>TZS 100,000</strong>.</p>
+                </div>
+                <div class="sp-xmas-info-box">
+                    <span class="sp-xmas-info-kicker">BRANCH COLLECTION</span>
+                    <strong>Masaki &amp; Mikocheni pickup</strong>
+                    <p>Collect in store at <strong>11 Slipway Rd, Masaki</strong> (+255 786 627 873) or <strong>59 Mikocheni A</strong> (+255 769 324 445).</p>
+                </div>
+                <div class="sp-xmas-info-box">
+                    <span class="sp-xmas-info-kicker">PAW POINTS REWARDS</span>
+                    <strong>Earn Paw Points on every gift</strong>
+                    <p>Sign in with WhatsApp in seconds before checkout to collect points on every Christmas order. <a href="/web/login/whatsapp">Join Paw Points →</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="sp-xmas-hours-section">
+            <div class="stephans-container sp-xmas-hours-card">
+                <div>
+                    <span class="sp-christmas-kicker">DECEMBER 2026 &amp; NEW YEAR</span>
+                    <h2>Holiday opening hours</h2>
+                    <p>Both Masaki and Mikocheni follow festive hours below. Normal hours resume <strong>Saturday 2 January 2027</strong>, and the online shop stays open 24/7.</p>
+                </div>
+                <div class="sp-xmas-hours-list">
+                    <div t-foreach="holiday_hours" t-as="row" t-key="row['date']" class="sp-xmas-hours-row">
+                        <div>
+                            <strong t-out="row['date']"/>
+                            <span t-out="row['label']"/>
+                        </div>
+                        <span t-att-class="'sp-xmas-hours-pill ' + ('is-closed' if row['closed'] else '')" t-out="row['hours']"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="christmas_hub" name="Christmas Gifts for Every Pet">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Christmas Gifts for Every Pet</t>
+            <main class="sp-christmas" data-xmas-category="hub">
+                <section class="sp-christmas-hero">
+                    <div class="stephans-container">
+                        <p class="sp-christmas-kicker">Christmas at Stephan's · <t t-out="campaign_dates"/></p>
+                        <h1>Gifts for every pet.</h1>
+                        <p>Curated festive favourites for dogs, cats and small companions—available online and for collection at Masaki and Mikocheni while stocks last.</p>
+                        <div class="sp-christmas-actions">
+                            <a class="sp-christmas-btn sp-christmas-btn--primary" href="#shop-by-pet">Shop by pet</a>
+                            <a class="sp-christmas-btn" href="https://wa.me/255769324445?text=Hello%20Stephan%27s%2C%20please%20help%20me%20choose%20a%20Christmas%20gift%20for%20my%20pet." target="_blank" rel="noopener">Order on WhatsApp</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="shop-by-pet" class="stephans-container sp-christmas-section">
+                    <div class="sp-christmas-heading"><span>SHOP BY PET</span><h2>One celebration. Three simple ways to shop.</h2></div>
+                    <div class="sp-christmas-categories">
+                        <article t-foreach="categories" t-as="cat" t-key="cat['key']" t-attf-class="sp-christmas-category sp-christmas-category--#{cat['accent']}">
+                            <div class="sp-christmas-category-copy">
+                                <small>CHRISTMAS OFFERS · <t t-out="campaign_dates"/></small>
+                                <h3 t-out="cat['eyebrow']"/>
+                                <p t-out="cat['intro']"/>
+                            </div>
+                            <div class="sp-christmas-mini-products">
+                                <img t-foreach="cat['products']" t-as="product" t-key="product['id']" t-att-src="product['image_url']" t-att-alt="product['name']" loading="lazy"/>
+                            </div>
+                            <a t-att-href="cat['url']" t-att-data-sp-campaign-category="cat['key']">Explore <t t-out="cat['name']"/> gifts →</a>
+                        </article>
+                    </div>
+                </section>
+
+                <t t-call="stephans_website_theme.christmas_service_strip"/>
+            </main>
+        </t>
+    </template>
+
+    <template id="christmas_category" name="Christmas Category">
+        <t t-call="website.layout">
+            <t t-set="additional_title"><t t-out="category['name']"/> Christmas Gifts</t>
+            <main t-attf-class="sp-christmas sp-christmas--#{category['accent']}"
+                  t-att-data-xmas-category="category['key']"
+                  t-att-data-xmas-product-ids="','.join([str(p['id']) for p in all_products])">
+                <section class="sp-christmas-category-hero">
+                    <div class="stephans-container">
+                        <a href="/christmas" class="sp-christmas-back">← All Christmas gifts</a>
+                        <p class="sp-christmas-kicker">CHRISTMAS OFFERS · <t t-out="campaign_dates"/></p>
+                        <h1 t-out="category['title']"/>
+                        <p t-out="category['intro']"/>
+                        <div class="sp-christmas-actions">
+                            <a class="sp-christmas-btn sp-christmas-btn--primary" href="#featured-offers">See top 3 offers</a>
+                            <a class="sp-christmas-btn" t-att-href="'https://wa.me/255769324445?text=Hello%20Stephan%27s%2C%20please%20help%20me%20choose%20a%20Christmas%20gift%20for%20my%20' + category['key'] + '.'" target="_blank" rel="noopener">WhatsApp assistance</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="featured-offers" class="stephans-container sp-christmas-section">
+                    <div class="sp-christmas-heading">
+                        <span>FEATURED CHRISTMAS OFFERS</span>
+                        <h2>Top 3 picks for <t t-out="category['name'].lower()"/></h2>
+                    </div>
+                    <div class="sp-christmas-products sp-christmas-products--featured">
+                        <t t-foreach="featured_products" t-as="product">
+                            <t t-call="stephans_website_theme.christmas_product_card">
+                                <t t-set="is_featured" t-value="True"/>
+                                <t t-set="card_index" t-value="product_index + 1"/>
+                                <t t-set="category_name" t-value="category['name']"/>
+                            </t>
+                        </t>
+                        <div t-if="not featured_products" class="sp-christmas-empty">Our team is preparing this selection. Please contact us on WhatsApp for current recommendations.</div>
+                    </div>
+                </section>
+
+                <section t-if="additional_products" class="stephans-container sp-christmas-section sp-christmas-section--additional">
+                    <div class="sp-christmas-heading">
+                        <span>MORE ELIGIBLE GIFTS</span>
+                        <h2>More Christmas favourites</h2>
+                    </div>
+                    <div class="sp-christmas-products">
+                        <t t-foreach="additional_products" t-as="product">
+                            <t t-call="stephans_website_theme.christmas_product_card">
+                                <t t-set="is_featured" t-value="False"/>
+                                <t t-set="card_index" t-value="product_index + 1"/>
+                                <t t-set="category_name" t-value="category['name']"/>
+                            </t>
+                        </t>
+                    </div>
+                </section>
+
+                <t t-call="stephans_website_theme.christmas_service_strip"/>
+
+                <section class="sp-christmas-bottom-cta">
+                    <div class="stephans-container">
+                        <div>
+                            <small>NEED HELP CHOOSING?</small>
+                            <h2>Tell us about your pet.</h2>
+                            <p>Our Masaki and Mikocheni teams will recommend suitable gifts based on species, age, size and budget.</p>
+                        </div>
+                        <a class="sp-christmas-btn sp-christmas-btn--primary" t-att-href="'https://wa.me/255769324445?text=Hello%20Stephan%27s%2C%20please%20help%20me%20choose%20a%20Christmas%20gift%20for%20my%20' + category['key'] + '.'" target="_blank" rel="noopener">Ask on WhatsApp</a>
+                    </div>
+                </section>
+            </main>
+        </t>
+    </template>
+</odoo>

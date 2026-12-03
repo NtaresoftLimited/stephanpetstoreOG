@@ -1,5 +1,315 @@
-.sp-hours-announcement{position:fixed;z-index:10050;inset:0;display:none;font-family:Geist,Inter,Arial,sans-serif;color:#2f241e}.sp-hours-announcement.is-open{display:grid;place-items:center}.sp-hours-announcement__backdrop{position:absolute;inset:0;background:rgba(35,25,20,.64);backdrop-filter:blur(8px)}.sp-hours-announcement__panel{position:relative;width:min(760px,calc(100% - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid rgba(255,255,255,.7);border-radius:28px;background:#fffdf9;box-shadow:0 28px 90px rgba(25,14,8,.28)}.sp-hours-announcement__close{position:absolute;z-index:2;top:18px;right:18px;width:42px;height:42px;border:1px solid #ded5cc;border-radius:50%;background:#fff;color:#51443d;font-size:26px;line-height:1;cursor:pointer}.sp-hours-announcement__header{padding:34px 76px 24px 34px;border-bottom:1px solid #eee6de;background:linear-gradient(135deg,#fffaf1,#fffdf9)}.sp-hours-announcement__header img{width:132px;height:48px;margin-bottom:20px;object-fit:contain;object-position:left center;mix-blend-mode:multiply}.sp-hours-announcement__header>p:first-of-type{margin:0 0 6px;color:#b26532;font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}.sp-hours-announcement__header h2{margin:0 0 8px;font:600 clamp(28px,4vw,38px)/1.08 "Playfair Display",Georgia,serif}.sp-hours-announcement__header>p:last-child{max-width:620px;margin:0;color:#6c625d;font-size:14px;line-height:1.55}.sp-hours-announcement__status{margin:20px 28px 0;padding:11px 15px;display:flex;align-items:center;gap:9px;border-radius:12px;background:#edf7f1;color:#246246;font-size:12px}.sp-hours-announcement__status>span{width:8px;height:8px;border-radius:50%;background:#35a36d;box-shadow:0 0 0 4px rgba(53,163,109,.13)}.sp-hours-announcement__status small{margin-left:auto;color:#527060}.sp-hours-announcement__branches{padding:18px 28px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sp-hours-announcement__branches article{padding:20px;border:1px solid #eadfd6;border-radius:18px;background:#fff}.sp-hours-announcement__branch-heading{display:flex;justify-content:space-between;gap:10px}.sp-hours-announcement__branch-heading p{margin:0 0 3px;color:#8a7569;font-size:10px;font-weight:650;text-transform:uppercase}.sp-hours-announcement__branch-heading h3{margin:0;font:600 23px/1.1 "Playfair Display",Georgia,serif}.sp-hours-announcement__branch-heading>span{align-self:flex-start;padding:5px 8px;border-radius:999px;background:#f4eee9;color:#725a4c;font-size:10px}.sp-hours-announcement dl{margin:18px 0 16px}.sp-hours-announcement dl div{padding:5px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #eee5dd}.sp-hours-announcement dt,.sp-hours-announcement dd{font-size:12px}.sp-hours-announcement dt{color:#7a6d66}.sp-hours-announcement dd{margin:0;font-weight:650}.sp-hours-announcement__branch-actions{display:flex;justify-content:space-between;gap:10px}.sp-hours-announcement__branch-actions a{color:#9b552a;font-size:11px;font-weight:700;text-decoration:none}.sp-hours-announcement__delivery{margin:0 28px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:16px;background:#2f241e;color:#fff}.sp-hours-announcement__delivery strong{display:block;margin-bottom:3px}.sp-hours-announcement__delivery p{margin:0;color:#e8ddd5;font-size:12px;line-height:1.45}.sp-hours-announcement__delivery>span{flex:none;padding:7px 10px;border-radius:999px;background:#d8874d;color:#251812;font-size:10px;font-weight:800;text-transform:uppercase}.sp-hours-announcement__holiday{margin:14px 28px 0;color:#73665f;font-size:11px;line-height:1.45}.sp-hours-announcement__footer{margin-top:18px;padding:18px 28px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #eee6de;background:#faf6f2}.sp-hours-announcement__qr{display:flex;align-items:center;gap:11px}.sp-hours-announcement__qr img{width:66px;height:66px;padding:4px;border:1px solid #e2d8cf;border-radius:10px;background:#fff}.sp-hours-announcement__qr p{margin:0}.sp-hours-announcement__qr strong,.sp-hours-announcement__qr span{display:block}.sp-hours-announcement__qr strong{font-size:12px}.sp-hours-announcement__qr span{margin-top:3px;color:#81746d;font-size:9px}.sp-hours-announcement__primary-actions{display:flex;gap:9px}.sp-hours-announcement__primary-actions a{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:12px;font-weight:750;text-decoration:none}.sp-hours-announcement__whatsapp{border:1px solid #cfc2b8;color:#40342e}.sp-hours-announcement__shop{gap:8px;background:#c56f34;color:#fff}.sp-hours-announcement__shop:hover{color:#fff}.sp-hours-announcement-lock{overflow:hidden}@media(max-width:680px){.sp-hours-announcement{place-items:end center}.sp-hours-announcement__panel{width:100%;max-height:94vh;border-radius:24px 24px 0 0}.sp-hours-announcement__header{padding:28px 66px 20px 22px}.sp-hours-announcement__header img{width:112px;height:40px;margin-bottom:14px}.sp-hours-announcement__status{margin:16px 18px 0}.sp-hours-announcement__branches{padding:14px 18px;grid-template-columns:1fr}.sp-hours-announcement__branches article{padding:17px}.sp-hours-announcement__delivery{margin:0 18px;align-items:flex-start}.sp-hours-announcement__holiday{margin-inline:18px}.sp-hours-announcement__footer{padding:16px 18px 22px;align-items:stretch;flex-direction:column}.sp-hours-announcement__qr{display:none}.sp-hours-announcement__primary-actions{display:grid;grid-template-columns:1fr 1fr}.sp-hours-announcement__primary-actions a{padding:0 10px}}
+/* Stephan's Holiday Store Hours — Desktop Centered Dialog (560px) & Phone Bottom Sheet (88vh) */
+.sp-hours-announcement-lock {
+    overflow: hidden;
+}
 
-.sp-hours-announcement__schedule{margin:16px 28px;border:1px solid #eadfd6;border-radius:16px;overflow:hidden;background:#fff}.sp-hours-announcement__schedule>div{display:grid;grid-template-columns:110px 1fr 100px;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #f0e8e1;font-size:12px}.sp-hours-announcement__schedule>div:last-child{border-bottom:0}.sp-hours-announcement__schedule-head{background:#f7f0e9;color:#76665d;font-size:10px!important;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.sp-hours-announcement__schedule time{font-weight:750}.sp-hours-announcement__schedule strong{text-align:right;color:#28704d}.sp-hours-announcement__schedule .is-closed strong{color:#a33d37}.sp-hours-announcement__reopen{margin:0 28px 14px;padding:10px 14px;border-radius:11px;background:#fff4df;color:#6b451f;font-size:12px;text-align:center}.sp-hours-announcement__locations{margin:0 28px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sp-hours-announcement__locations a{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #eadfd6;border-radius:12px;color:#3b2c25;text-decoration:none}.sp-hours-announcement__locations span{color:#9b552a;font-size:10px;font-weight:700}.sp-hours-announcement__delivery{margin-top:0}
+.sp-hours-announcement {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    display: none;
+    font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #3E220F;
+}
 
-@media(max-width:680px){.sp-hours-announcement__schedule{margin:14px 18px}.sp-hours-announcement__schedule>div{grid-template-columns:82px 1fr 68px;gap:7px;padding:9px 10px;font-size:10px}.sp-hours-announcement__reopen{margin-inline:18px}.sp-hours-announcement__locations{margin-inline:18px;grid-template-columns:1fr}.sp-hours-announcement__locations a{padding:10px 12px}}
+.sp-hours-announcement.is-open {
+    display: block;
+}
+
+.sp-hours-announcement__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 22, 16, 0.42);
+}
+
+.sp-hours-announcement__panel {
+    position: absolute;
+    left: 50%;
+    top: 48px;
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100vh - 96px);
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    box-shadow: 0 24px 60px -12px rgba(30, 22, 16, 0.35);
+    overflow: hidden;
+}
+
+.sp-hours-announcement__handle {
+    display: none;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: #DFD5C7;
+    margin: 8px auto 0;
+    flex: none;
+}
+
+.sp-hours-announcement__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #EAE3D9;
+    flex: none;
+}
+
+.sp-hours-announcement__header-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-hours-announcement__kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #9A5C1D;
+}
+
+.sp-hours-announcement__title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-size: 26px;
+    margin: 6px 0 0;
+    line-height: 1.15;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__summary {
+    font-size: 13.5px;
+    color: #6B5E54;
+    margin: 6px 0 0;
+    line-height: 1.45;
+}
+
+.sp-hours-announcement__close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid #EAE3D9;
+    background: #FFFFFF;
+    color: #3E220F;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sp-hours-announcement__close:hover {
+    background: #FBF8F5;
+    border-color: #DFD5C7;
+}
+
+.sp-hours-announcement__body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 20px 16px;
+}
+
+.sp-hours-announcement__group-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #6B5E54;
+    margin: 16px 0 4px;
+}
+
+.sp-hours-announcement__group-label--spaced {
+    margin-top: 20px;
+}
+
+.sp-hours-announcement__group-label--branches {
+    margin: 22px 0 10px;
+}
+
+.sp-hours-announcement__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #EAE3D9;
+}
+
+.sp-hours-announcement__row-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-hours-announcement__date {
+    font-weight: 600;
+    font-size: 15px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__why {
+    font-size: 13px;
+    color: #6B5E54;
+    margin-top: 2px;
+}
+
+.sp-hours-announcement__time {
+    font-weight: 600;
+    font-size: 14.5px;
+    color: #3E220F;
+    white-space: nowrap;
+}
+
+.sp-hours-announcement__closed-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #8F3A24;
+    background: #F8ECE8;
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+}
+
+.sp-hours-announcement__reopen {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FBF8F5;
+    border: 1px solid #EAE3D9;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__reopen svg {
+    flex: none;
+}
+
+.sp-hours-announcement__reopen strong {
+    font-weight: 600;
+}
+
+.sp-hours-announcement__branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sp-hours-announcement__branch-card {
+    border: 1px solid #EAE3D9;
+    border-radius: 16px;
+    padding: 14px;
+    background: #FFFFFF;
+}
+
+.sp-hours-announcement__branch-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__branch-name img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.sp-hours-announcement__branch-phone {
+    font-size: 13px;
+    color: #6B5E54;
+    margin: 4px 0 12px;
+}
+
+.sp-hours-announcement__branch-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.sp-hours-announcement__pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    border: 1px solid #DFD5C7;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #3E220F;
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.sp-hours-announcement__pill:hover {
+    color: #9A5C1D;
+    border-color: #C77E35;
+    background: #FBF8F5;
+}
+
+.sp-hours-announcement__delivery-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6B5E54;
+    margin: 16px 0 0;
+}
+
+.sp-hours-announcement__footer {
+    padding: 12px 20px 22px;
+    border-top: 1px solid #EAE3D9;
+    background: #FFFFFF;
+    flex: none;
+}
+
+.sp-hours-announcement__got-it {
+    width: 100%;
+    height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: #3E220F;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.sp-hours-announcement__got-it:hover {
+    background: #5a341b;
+}
+
+/* Phone bottom sheet (<= 600px) */
+@media (max-width: 600px) {
+    .sp-hours-announcement__panel {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        transform: none;
+        width: auto;
+        max-height: 88vh;
+        border-radius: 24px 24px 0 0;
+        animation: sp-sheet-up 0.24s ease-out;
+    }
+
+    .sp-hours-announcement__handle {
+        display: block;
+    }
+
+    .sp-hours-announcement__branches {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@keyframes sp-sheet-up {
+    from { transform: translateY(28px); opacity: 0.85; }
+    to { transform: translateY(0); opacity: 1; }
+}

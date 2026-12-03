@@ -2,7 +2,7 @@ import logging
 
 import requests
 
-from odoo import _, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.whatsapp_connector.models.res_users import normalize_whatsapp_phone
 
@@ -13,6 +13,40 @@ WASENDER_URL = "https://wasenderapi.com/api/send-message"
 
 class PosOrder(models.Model):
     _inherit = "pos.order"
+
+    @api.model
+    def _process_order(self, order, existing_order):
+        """Enforce real server timestamp on POS orders, ignoring inaccurate or flipped terminal clocks."""
+        if isinstance(order, dict):
+            now = fields.Datetime.now()
+            client_date_str = order.get("date_order")
+            should_override = True
+
+            # If preserve_pos_date is explicitly passed in context (e.g. for backdated scripts)
+            if self.env.context.get("preserve_pos_date"):
+                should_override = False
+            elif client_date_str:
+                try:
+                    client_dt = fields.Datetime.to_datetime(client_date_str)
+                    diff_seconds = abs((now - client_dt).total_seconds())
+                    # If within 5 minutes (300s), client clock is in sync with server; don't touch
+                    if diff_seconds < 300:
+                        should_override = False
+                except Exception:
+                    should_override = True
+
+            if should_override:
+                _logger.warning(
+                    "[POS Timestamp Enforcer] Overriding order date from client '%s' to server '%s' (EAT) for order %s",
+                    client_date_str, now, order.get("name") or order.get("pos_reference")
+                )
+                order["date_order"] = now
+                if order.get("payment_ids"):
+                    for p in order["payment_ids"]:
+                        if len(p) >= 3 and isinstance(p[2], dict) and "payment_date" in p[2]:
+                            p[2]["payment_date"] = now
+
+        return super()._process_order(order, existing_order)
 
     def _whatsapp_receipt_caption(self):
         self.ensure_one()

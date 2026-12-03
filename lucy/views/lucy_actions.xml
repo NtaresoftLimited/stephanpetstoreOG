@@ -12,6 +12,13 @@
         <field name="domain">['|', ('website_id', '!=', False), ('lucy_order_channel', '=', 'nextjs')]</field>
     </record>
 
+    <record id="action_lucy_christmas_orders" model="ir.actions.act_window">
+        <field name="name">Christmas 2026 Campaign Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">['|', '|', ('first_utm_campaign', '=', 'christmas_2026'), ('last_utm_campaign', '=', 'christmas_2026'), ('first_landing_path', 'ilike', '/christmas')]</field>
+    </record>
+
     <record id="action_lucy_all_orders" model="ir.actions.act_window">
         <field name="name">Sales Orders</field>
         <field name="res_model">sale.order</field>

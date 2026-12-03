@@ -5,3 +5,6 @@ from . import seo
 from . import checkout
 from . import sky
 from . import sky_chat
+from . import analytics
+from . import christmas
+from . import legacy_product_redirects

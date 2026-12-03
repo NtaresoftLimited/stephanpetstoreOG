@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_provider_wooble" model="payment.provider">
+        <field name="name">Wooble (Mobile Money &amp; Card)</field>
+        <field name="code">wooble</field>
+        <field name="is_live">False</field>
+        <field name="is_published">False</field>
+        <field name="image_128" type="base64" file="payment_wooble/static/img/wooble.png"/>
+        <field name="redirect_form_view_id" ref="payment.generic_redirect_form"/>
+        <field name="allow_tokenization">False</field>
+        <field name="wooble_sandbox_url">http://102.223.19.6:8010</field>
+    </record>
+
+</odoo>

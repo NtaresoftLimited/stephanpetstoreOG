@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="mno_status_page" name="Wooble Mobile Money PIN Confirmation">
+        <t t-call="website.layout">
+            <div class="container py-5" style="max-width: 560px;">
+                <div class="card border-0 shadow-sm" style="border-radius: 18px; overflow: hidden;">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div class="mb-3">
+                            <img src="/payment_wooble/static/img/wooble.png" alt="Wooble Pay" style="height: 44px; width: auto; object-fit: contain;"/>
+                        </div>
+
+                        <div class="spinner-border text-success mb-3" role="status" style="width: 2.6rem; height: 2.6rem;">
+                            <span class="visually-hidden">Waiting for payment confirmation...</span>
+                        </div>
+
+                        <h2 class="h4 fw-bold mb-2" style="color: #2c1e16;">Confirm payment on your phone</h2>
+                        <p class="text-muted mb-4">
+                            We sent a <strong t-out="network_label"/> payment prompt for
+                            <strong t-out="amount_formatted"/> to <strong t-out="phone"/>.
+                            Please enter your Mobile Money PIN to complete your order.
+                        </p>
+
+                        <div class="p-3 mb-4 text-start" style="background: #faf6f1; border-radius: 12px; border: 1px solid #ece3d8; font-size: 0.92rem;">
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Reference</span>
+                                <span class="font-monospace fw-semibold" t-out="reference"/>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Network</span>
+                                <span class="fw-semibold" t-out="network_label"/>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Amount</span>
+                                <span class="fw-semibold" t-out="amount_formatted"/>
+                            </div>
+                        </div>
+
+                        <p id="wooble-poll-status" class="small text-muted mb-4">
+                            Checking payment status automatically…
+                        </p>
+
+                        <div class="d-flex flex-column gap-2">
+                            <a href="/payment/status" class="btn btn-dark" style="border-radius: 10px;">
+                                I have entered my PIN — Check Order Status
+                            </a>
+                            <a href="/shop/payment" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">
+                                Didn't receive the prompt? Try another number or method
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="wooble-poll-config" t-att-data-ref="reference" t-att-data-poll-url="poll_url" style="display:none;"/>
+            <script type="text/javascript">
+                (function () {
+                    var cfg = document.getElementById("wooble-poll-config");
+                    if (!cfg) return;
+                    var ref = cfg.getAttribute("data-ref") || "";
+                    var pollUrl = (cfg.getAttribute("data-poll-url") || "/payment/wooble/mno/poll") + "?reference=" + encodeURIComponent(ref);
+                    var statusEl = document.getElementById("wooble-poll-status");
+                    var attempts = 0;
+
+                    function poll() {
+                        attempts += 1;
+                        fetch(pollUrl, { credentials: "same-origin" })
+                            .then(function (r) { return r.json(); })
+                            .then(function (data) {
+                                if (data &amp;&amp; data.redirect) {
+                                    window.location.href = data.redirect;
+                                    return;
+                                }
+                                if (attempts &lt; 72) {
+                                    window.setTimeout(poll, 5000);
+                                } else if (statusEl) {
+                                    statusEl.textContent = "Still waiting for mobile network confirmation. You can click Check Order Status above.";
+                                }
+                            })
+                            .catch(function () {
+                                if (attempts &lt; 72) {
+                                    window.setTimeout(poll, 7000);
+                                }
+                            });
+                    }
+                    window.setTimeout(poll, 4000);
+                })();
+            </script>
+        </t>
+    </template>
+
+</odoo>

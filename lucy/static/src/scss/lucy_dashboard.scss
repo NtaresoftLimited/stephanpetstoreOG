@@ -187,3 +187,15 @@
         .o_lucy_catalog_tabs button { min-width: 155px; min-height: 68px; font-size: 16px; }
     }
 }
+
+/* Catalog, Vet-Medicine & Pricing Audit Badges */
+.o_lucy_audit_badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+.o_lucy_audit_badge--danger { background: #fee2e2; color: #991b1b; }
+.o_lucy_audit_badge--warning { background: #fef3c7; color: #92400e; }
+.o_lucy_audit_badge--info { background: #e0f2fe; color: #075985; }
+.o_lucy_audit_badge--neutral { background: #f3f4f6; color: #374151; }

@@ -22,8 +22,12 @@ class WasenderWebhookController(http.Controller):
         return request.httprequest.get_data(cache=True) or b''
 
     def _verify_signature(self, raw_body):
-        secret = request.env['ir.config_parameter'].sudo().get_param(
-            'techovers_whatsapp.webhook_secret', '')
+        ICP = request.env['ir.config_parameter'].sudo()
+        secret = (
+            ICP.get_param('stephans_whatsapp.webhook_secret')
+            or ICP.get_param('whatsapp_connector.webhook_secret')
+            or ICP.get_param('techovers_whatsapp.webhook_secret', '')
+        )
         if not secret:
             _logger.error('WASender webhook rejected: no webhook secret configured.')
             return False
@@ -159,7 +163,7 @@ class WasenderWebhookController(http.Controller):
         return {'status': 'processed' if handled else 'logged'}
 
     @http.route(['/wasender/webhook', '/whatsapp/wasender/webhook'],
-                type='json', auth='public', methods=['POST'], csrf=False)
+                type='jsonrpc', auth='public', methods=['POST'], csrf=False)
     def wasender_webhook_endpoint(self, **kwargs):
         raw_body = self._raw_body()
         if not self._verify_signature(raw_body):

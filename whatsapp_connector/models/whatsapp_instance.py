@@ -4,7 +4,7 @@ import re
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
-from .res_users import get_config_str
+from .res_users import get_config_str, normalize_whatsapp_phone
 
 _logger = logging.getLogger(__name__)
 
@@ -34,7 +34,9 @@ class WhatsAppInstance(models.Model):
     def _send_via_wasender(self, phone, body, api_key):
         import time
         url = "https://wasenderapi.com/api/send-message"
-        digits = re.sub(r'\D', '', str(phone or ''))
+        _e164, digits, _last9 = normalize_whatsapp_phone(phone)
+        if not digits:
+            digits = re.sub(r'\D', '', str(phone or ''))
         headers = {
             'Content-Type': 'application/json',
             'Authorization': f'Bearer {api_key}',

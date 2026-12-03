@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_lucy_dashboard_admin,LuCy dashboard administrator,lucy.dashboard,base.group_system,r,
+access_lucy_website_navigation_admin,LuCy website navigation administrator,lucy.website.navigation,base.group_system,crud,

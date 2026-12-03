@@ -85,6 +85,12 @@
                             <li class="stephans-mega-item" data-stephans-mega="true"><button type="button" aria-expanded="false" aria-controls="mega-menu-small-pets"><img src="/stephans_website_theme/static/src/images/icons/minimalist-rabbit.png" alt="" class="stephans-nav-animal" loading="lazy"/><span class="stephans-nav-label">Small Animals</span><span class="stephans-nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><t t-call="stephans_website_theme.mega_small_animals"/></li>
                             <li><a href="/allbrands" class="stephans-nav-brands">Brands</a></li>
                             <li><a href="/grooming" class="stephans-nav-highlight"><img src="/stephans_website_theme/static/src/images/icons/grooming-scissors.png" alt="" class="stephans-nav-icon"/> Grooming</a></li>
+                            <li class="stephans-nav-mobile-only">
+                                <a t-att-href="'javascript:void(0)' if stephans_is_public else '/my'" t-att-data-open-paw-points="'true' if stephans_is_public else None">
+                                    <t t-out="'Sign in · Paw Points' if stephans_is_public else 'My Account · Paw Points'"/>
+                                </a>
+                            </li>
+                            <li class="stephans-nav-mobile-only"><a href="/shop/wishlist">Wishlist</a></li>
                             <li class="stephans-nav-mobile-only"><a href="/about">About</a></li>
                             <li class="stephans-nav-mobile-only"><a href="/contact">Contact</a></li>
                         </ul>

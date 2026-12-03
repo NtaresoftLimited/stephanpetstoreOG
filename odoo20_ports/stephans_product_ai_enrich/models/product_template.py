@@ -2092,7 +2092,7 @@ Return strictly a valid JSON object matching this structure.
             border_pixels.append(rgb.getpixel((x, 0)))
             border_pixels.append(rgb.getpixel((x, h - 1)))
         for y in range(0, h, max(1, h // 40)):
-            border_pixels.append(rgb.getpixel((y, 0)))
+            border_pixels.append(rgb.getpixel((0, y)))
             border_pixels.append(rgb.getpixel((w - 1, y)))
         avg_bg_r = sum(p[0] for p in border_pixels) / len(border_pixels)
         avg_bg_g = sum(p[1] for p in border_pixels) / len(border_pixels)
@@ -2546,30 +2546,31 @@ Return strictly a valid JSON object matching this structure.
         fg_w = bbox[2] - bbox[0]
         fg_h = bbox[3] - bbox[1]
 
-        # Product-page preview master square canvas: 1200x1200 px
-        canvas_dim = 1200
-        target_fg_max = int(canvas_dim * 0.80)
+        # Master catalog standard canvas: 1080x1920 px portrait studio standard (WebP, RGB)
+        target_w, target_h = 1080, 1920
+        max_target_w = int(target_w * 0.82)
+        max_target_h = int(target_h * 0.82)
         # Never enlarge a source foreground by more than 20%; excessive
         # upscaling makes label text look sharp-sized but not genuinely clear.
-        scale = min(1.20, target_fg_max / float(max(fg_w, fg_h)))
+        scale = min(1.20, min(max_target_w / float(fg_w), max_target_h / float(fg_h)))
         new_w = max(1, int(fg_w * scale))
         new_h = max(1, int(fg_h * scale))
         scaled_crop = product_crop.resize((new_w, new_h), Image.Resampling.LANCZOS)
-        measured_occupancy = round((max(new_w, new_h) / float(canvas_dim)) * 100.0, 1)
+        measured_occupancy = round((new_h / float(target_h)) * 100.0, 1)
 
-        canvas_1200 = Image.new("RGB", (canvas_dim, canvas_dim), (255, 255, 255))
-        offset = ((canvas_dim - new_w) // 2, (canvas_dim - new_h) // 2)
+        canvas_1080x1920 = Image.new("RGB", (target_w, target_h), (255, 255, 255))
+        offset = ((target_w - new_w) // 2, (target_h - new_h) // 2)
         if scaled_crop.mode in ("RGBA", "LA"):
-            canvas_1200.paste(scaled_crop, offset, scaled_crop.convert("RGBA"))
+            canvas_1080x1920.paste(scaled_crop, offset, scaled_crop.convert("RGBA"))
         else:
-            canvas_1200.paste(scaled_crop, offset)
+            canvas_1080x1920.paste(scaled_crop, offset)
 
-        # Multi-Tier WebP Derivatives
-        webp_1200_bytes, filesize_1200_kb = self._encode_webp_target(canvas_1200, max_kb=250)
-        canvas_480 = canvas_1200.resize((480, 480), Image.Resampling.LANCZOS)
-        webp_480_bytes, filesize_480_kb = self._encode_webp_target(canvas_480, max_kb=95)
-        canvas_160 = canvas_1200.resize((160, 160), Image.Resampling.LANCZOS)
-        webp_160_bytes, filesize_160_kb = self._encode_webp_target(canvas_160, max_kb=28)
+        # Multi-Tier WebP Derivatives matching Stephan's catalog standard
+        webp_1080x1920_bytes, filesize_kb = self._encode_webp_target(canvas_1080x1920, max_kb=50)
+        canvas_480 = canvas_1080x1920.resize((270, 480), Image.Resampling.LANCZOS)
+        webp_480_bytes, filesize_480_kb = self._encode_webp_target(canvas_480, max_kb=20)
+        canvas_160 = canvas_1080x1920.resize((90, 160), Image.Resampling.LANCZOS)
+        webp_160_bytes, filesize_160_kb = self._encode_webp_target(canvas_160, max_kb=10)
 
         # STAGE INTO MANUAL REVIEW QUEUE ONLY (pending_review)
         review_vals = {
@@ -2597,8 +2598,8 @@ Return strictly a valid JSON object matching this structure.
             "duplicate_comparison_summary": "; ".join(dupe_summaries) if dupe_summaries else "Zero duplicate matches detected.",
             "view_role_evidence": view_evidence,
             "raw_image": base64.b64encode(raw_bytes).decode("ascii"),
-            "webp_image": base64.b64encode(webp_1200_bytes).decode("ascii"),
-            "webp_filesize_kb": filesize_1200_kb,
+            "webp_image": base64.b64encode(webp_1080x1920_bytes).decode("ascii"),
+            "webp_filesize_kb": filesize_kb,
             "webp_card_480": base64.b64encode(webp_480_bytes).decode("ascii"),
             "webp_card_480_kb": filesize_480_kb,
             "webp_thumb_160": base64.b64encode(webp_160_bytes).decode("ascii"),

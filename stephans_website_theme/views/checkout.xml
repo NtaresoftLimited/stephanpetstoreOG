@@ -72,4 +72,22 @@
             </div>
         </xpath>
     </template>
+
+    <!-- Confirmed/Paid Order Marker for Meta Pixel Purchase & Server-Independent Funnel -->
+    <template id="stephans_checkout_meta_purchase" inherit_id="website_sale.confirmation" name="Stephan's Meta Purchase Marker">
+        <xpath expr="//t[@t-call='website_sale.checkout_layout']" position="inside">
+            <t t-if="order and order.state in ('sale', 'done')">
+                <t t-set="xmas_posted_invoices" t-value="order.invoice_ids.filtered(lambda inv: inv.state == 'posted')"/>
+                <t t-set="xmas_is_paid" t-value="bool(xmas_posted_invoices) and all(inv.payment_state in ('in_payment', 'paid') for inv in xmas_posted_invoices)"/>
+                <t t-set="xmas_paid_tx" t-value="bool(order.transaction_ids.filtered(lambda tx: tx.state == 'done'))"/>
+                <div t-if="xmas_is_paid or xmas_paid_tx"
+                     id="sp-meta-purchase"
+                     class="d-none"
+                     t-att-data-order-id="order.id"
+                     t-att-data-value="order.amount_total"
+                     t-att-data-currency="order.currency_id.name or 'TZS'"
+                     t-att-data-content-ids="','.join([str(l.product_id.product_tmpl_id.id) for l in order.order_line if l.product_id and not l.is_delivery])"/>
+            </t>
+        </xpath>
+    </template>
 </odoo>

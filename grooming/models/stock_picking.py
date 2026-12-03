@@ -281,7 +281,6 @@ class StockPicking(models.Model):
         for line in payload.get('lines', []):
             product = self.env['product.product'].browse(line['product_id'])
             move_ids.append((0, 0, {
-                'name': product.display_name or 'POS Stock Request',
                 'product_id': product.id,
                 'product_uom_qty': line['qty'],
                 'uom_id': product.uom_id.id,

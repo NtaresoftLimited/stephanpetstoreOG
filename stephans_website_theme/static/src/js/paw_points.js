@@ -234,6 +234,11 @@
       return raw;
     }
     let digits = raw.replace(/\D/g, '');
+    const dialDigits = selectedDialCode.replace(/\D/g, '');
+    // If user typed full country code without '+', avoid duplicating it
+    if (dialDigits && digits.startsWith(dialDigits) && digits.length >= 12) {
+      digits = digits.substring(dialDigits.length);
+    }
     if (digits.startsWith('0')) {
       digits = digits.substring(1);
     }
@@ -252,8 +257,19 @@
         return;
       }
       const digitsOnly = fullPhone.replace(/\D/g, '');
-      if (digitsOnly.length < 8 || digitsOnly.length > 15) {
-        showError(1, 'Please enter a valid phone number (at least 9 digits).');
+      const eaCountries = { '255': 'Tanzania', '254': 'Kenya', '256': 'Uganda', '250': 'Rwanda' };
+      const eaPrefix = Object.keys(eaCountries).find(p => digitsOnly.startsWith(p));
+      if (eaPrefix && digitsOnly.length !== 12) {
+        const localLen = Math.max(0, digitsOnly.length - 3);
+        showError(
+          1,
+          `${eaCountries[eaPrefix]} (+${eaPrefix}) numbers must be 9 digits after +${eaPrefix} (you entered ${localLen}). Please check the number and try again.`
+        );
+        els.phoneInput && els.phoneInput.focus();
+        return;
+      }
+      if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+        showError(1, 'Please enter a valid WhatsApp phone number.');
         els.phoneInput && els.phoneInput.focus();
         return;
       }

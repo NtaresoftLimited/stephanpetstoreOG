@@ -286,5 +286,45 @@
     CartDrawer.init();
   }
 
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('[data-sp-cart-add]') : null;
+    if (!btn) return;
+    var productId = parseInt(btn.getAttribute('data-product-id') || '0', 10);
+    if (!productId) return;
+    ev.preventDefault();
+    var origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Adding...';
+    fetch('/shop/cart/update_json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'call',
+        params: { product_id: productId, add_qty: 1 },
+        id: Date.now()
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function () {
+        btn.textContent = 'Added';
+        if (CartDrawer && typeof CartDrawer.updateHeaderBadge === 'function') {
+          CartDrawer.updateHeaderBadge();
+        }
+        if (CartDrawer && typeof CartDrawer.open === 'function') {
+          CartDrawer.open();
+        }
+        window.setTimeout(function () {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }, 1200);
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = origText;
+      });
+  });
+
   window.StephansCartDrawer = CartDrawer;
 })();

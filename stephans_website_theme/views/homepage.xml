@@ -42,7 +42,7 @@
 
                 <section class="stephans-section stephans-arrivals">
                     <div class="stephans-container">
-                        <div class="stephans-heading"><p class="stephans-kicker">Best Sellers</p><h2>Something new, thoughtfully chosen.</h2></div>
+                        <div class="stephans-heading"><p class="stephans-kicker">Best Sellers</p><h2>Last month’s customer favourites.</h2></div>
                         <div class="stephans-rotator-container" data-stephans-product-rotator="true">
                             <t t-if="product_slides">
                                 <div class="stephans-rotator-stage" aria-live="polite">

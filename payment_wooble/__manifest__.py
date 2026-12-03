@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "Payment Provider: Wooble (PayGuard Tanzania)",
+    "version": "20.0.1.0.0",
+    "category": "Accounting/Payment Providers",
+    "sequence": 350,
+    "summary": "Accept Tanzania Mobile Money (M-Pesa, Mixx by Yas / Tigo Pesa, Airtel Money) and Visa/Mastercard via Wooble (PayGuard).",
+    "description": " ",
+    "author": "Stephan's Pet Store",
+    "website": "https://www.stephanspetstore.co.tz",
+    "depends": ["payment", "website_sale"],
+    "data": [
+        "views/payment_provider_views.xml",
+        "views/payment_wooble_templates.xml",
+        "data/payment_provider_data.xml",
+        "data/payment_method_data.xml",
+        "data/ir_cron_data.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "uninstall_hook": "uninstall_hook",
+    "installable": True,
+    "application": False,
+    "auto_install": False,
+    "license": "LGPL-3",
+}

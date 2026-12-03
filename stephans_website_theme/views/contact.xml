@@ -44,8 +44,9 @@
                             <article class="sp-contact-card sp-contact-hours">
                                 <svg class="sp-contact-icon sp-contact-icon-brown" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
                                 <h2>Opening Hours</h2>
-                                <div class="sp-hours-row"><strong>Monday – Friday</strong><span>9:00 AM – 8:30 PM</span></div>
-                                <div class="sp-hours-row"><strong>Saturday</strong><span>10:00 AM – 8:30 PM</span></div>
+                                <div class="sp-hours-row"><strong>Masaki (Mon – Sat)</strong><span>9:00 AM – 8:30 PM</span></div>
+                                <div class="sp-hours-row"><strong>Mikocheni (Mon – Fri)</strong><span>9:00 AM – 8:30 PM</span></div>
+                                <div class="sp-hours-row"><strong>Mikocheni (Sat)</strong><span>10:00 AM – 8:30 PM</span></div>
                                 <div class="sp-hours-row"><strong>Sunday</strong><span>Closed</span></div>
                             </article>
                             <article class="sp-contact-card">

@@ -213,7 +213,7 @@ class ProductImageReview(models.Model):
         attachment=True,
     )
     webp_image = fields.Binary(
-        string="Product-Page Preview (1200px WebP)",
+        string="Product-Page Preview (1080x1920 WebP)",
         attachment=True,
     )
     webp_filesize_kb = fields.Float(
@@ -330,6 +330,34 @@ class ProductImageReview(models.Model):
                 ) % (review.name, review.source_type, review.verified_domain or review.original_source_url))
 
             product = review.product_tmpl_id
+            brand_key, _brand_profile = product._detect_brand_profile()
+            if brand_key == "summit" and review.image_role not in ("back", "detail"):
+                raise UserError(_(
+                    "Summit 10 Pilot Gate: only Back / Ingredients and Detail / Feeding Guide "
+                    "images may be published as secondary images."
+                ))
+
+            historical_roles = self.search([
+                ("product_tmpl_id", "=", product.id),
+                ("approval_status", "=", "approved"),
+                ("image_role", "=", review.image_role),
+                ("id", "!=", review.id),
+            ])
+            live_gallery_shas = {
+                self._extract_image_fingerprint(image.image_1920)[0]
+                for image in product.product_template_image_ids
+                if image.image_1920
+            }
+            live_role_occupied = any(
+                self._extract_image_fingerprint(item.webp_image or item.raw_image)[0] in live_gallery_shas
+                for item in historical_roles
+                if item.webp_image or item.raw_image
+            )
+            if live_role_occupied:
+                raise UserError(_(
+                    "The %s secondary-image role is already occupied for %s."
+                ) % (review.image_role, product.display_name))
+
             preview_data = review.webp_image or review.raw_image
             if not preview_data:
                 raise UserError(_("No image binary available to publish for '%s'.") % review.name)
@@ -391,11 +419,12 @@ class ProductImageReview(models.Model):
                 })
                 continue
 
-            # Gallery Slot Capacity Gate: Slots 2 & 3 maximum
-            if len(product.product_template_image_ids) >= 2:
-                _logger.info("Review #%s held in pending: gallery slots full (2/2) on product %s", review.id, product.id)
+            # Odoo 20 includes the protected primary inside product_template_image_ids.
+            # Permit exactly 3 total records: primary + one Back + one Detail.
+            if len(product.product_template_image_ids) >= 3:
+                _logger.info("Review #%s held in pending: secondary slots full (2/2) on product %s", review.id, product.id)
                 review.write({
-                    "rejection_reason": "Gallery full (2/2 slots occupied); asset preserved in review archive.",
+                    "rejection_reason": "Secondary slots full (2/2); asset preserved in review archive.",
                 })
                 continue
 

@@ -28,6 +28,16 @@ export class LucyDashboard extends Component {
             dateEnd: isoDate(today),
             activeTab: defaultTab,
             activeCatalogKey: "dogs",
+            auditLoading: false,
+            auditData: null,
+            auditFilter: "all",
+            auditSearch: "",
+            trafficLoading: false,
+            trafficData: null,
+            christmasLoading: false,
+            christmasData: null,
+            christmasSpendInput: "",
+            copiedUrl: "",
         });
         onWillStart(() => this.load());
     }
@@ -43,6 +53,12 @@ export class LucyDashboard extends Component {
             });
             this.state.dateStart = this.state.data.date_start;
             this.state.dateEnd = this.state.data.date_end;
+            if (this.state.activeTab === "human_traffic") {
+                await this.loadHumanTraffic();
+            }
+            if (this.state.activeTab === "christmas_2026") {
+                await this.loadChristmasData();
+            }
         } finally {
             this.state.loading = false;
         }
@@ -50,8 +66,184 @@ export class LucyDashboard extends Component {
 
     onDateStart(event) { this.state.dateStart = event.target.value; }
     onDateEnd(event) { this.state.dateEnd = event.target.value; }
-    setActiveTab(tab) { this.state.activeTab = tab; }
+    setActiveTab(tab) {
+        this.state.activeTab = tab;
+        if (tab === "catalog_audit" && !this.state.auditData && !this.state.auditLoading) {
+            this.loadCatalogAudit();
+        }
+        if (tab === "human_traffic" && !this.state.trafficLoading) {
+            this.loadHumanTraffic();
+        }
+        if (tab === "christmas_2026" && !this.state.christmasLoading) {
+            this.loadChristmasData();
+        }
+    }
     setCatalogCategory(key) { this.state.activeCatalogKey = key; }
+    setAuditFilter(filter) { this.state.auditFilter = filter; }
+    onAuditSearch(event) { this.state.auditSearch = event.target.value || ""; }
+
+    async loadHumanTraffic() {
+        this.state.trafficLoading = true;
+        try {
+            this.state.trafficData = await this.orm.call("lucy.dashboard", "get_human_traffic_data", [], {
+                options: {
+                    date_start: this.state.dateStart,
+                    date_end: this.state.dateEnd,
+                },
+            });
+        } finally {
+            this.state.trafficLoading = false;
+        }
+    }
+
+    async loadChristmasData() {
+        this.state.christmasLoading = true;
+        try {
+            const res = await this.orm.call("lucy.dashboard", "get_christmas_campaign_data", [], {
+                options: {
+                    date_start: this.state.dateStart,
+                    date_end: this.state.dateEnd,
+                },
+            });
+            this.state.christmasData = res;
+            this.state.christmasSpendInput = String(res?.config?.ad_spend || 0);
+        } finally {
+            this.state.christmasLoading = false;
+        }
+    }
+
+    onChristmasSpendInput(ev) {
+        this.state.christmasSpendInput = ev.target.value;
+    }
+
+    async saveChristmasAdSpend() {
+        await this.orm.call("lucy.dashboard", "set_christmas_ad_spend", [this.state.christmasSpendInput]);
+        await this.loadChristmasData();
+    }
+
+    copyTrackedLink(url) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(() => {});
+        }
+        this.state.copiedUrl = url;
+        window.setTimeout(() => {
+            if (this.state.copiedUrl === url) {
+                this.state.copiedUrl = "";
+            }
+        }, 1800);
+    }
+
+    exportChristmasCsv() {
+        const d = this.state.christmasData;
+        if (!d) return;
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = [
+            ["Christmas 2026 Social Performance Report", `${d.date_start} to ${d.date_end}`],
+            [],
+            ["Executive Metric", "Value"],
+            ["Instagram Revenue (TZS)", d.executive.instagram_revenue],
+            ["Facebook Revenue (TZS)", d.executive.facebook_revenue],
+            ["Organic Revenue (TZS)", d.executive.organic_revenue],
+            ["Paid Social Revenue (TZS)", d.executive.paid_revenue],
+            ["Total Attributed Revenue (TZS)", d.executive.total_revenue],
+            ["Gross Profit (TZS)", d.executive.gross_profit],
+            ["Campaign Orders", d.executive.orders],
+            ["Average Order Value (TZS)", d.executive.aov],
+            ["Paid Ad Spend (TZS)", d.executive.ad_spend],
+            ["ROAS", d.executive.roas],
+            ["Cost Per Purchase (TZS)", d.executive.cost_per_purchase],
+            ["New Customers", d.executive.new_customers],
+            ["Returning Customers", d.executive.returning_customers],
+            [],
+            ["Funnel Stage", "Measurement", "Count"],
+            ...d.funnel.map((f) => [f.stage, f.measurement, f.count]),
+            [],
+            ["Category", "Sessions", "Orders", "Revenue (TZS)"],
+            ...d.breakdowns.categories.map((c) => [c.label, c.sessions, c.orders, c.revenue]),
+            [],
+            ["Creative", "Sessions", "Orders", "Revenue (TZS)"],
+            ...d.breakdowns.creatives.map((c) => [c.creative, c.sessions, c.orders, c.revenue]),
+            [],
+            ["Promoted Product", "Views", "Qty Sold", "Revenue (TZS)"],
+            ...d.breakdowns.products.map((p) => [p.name, p.views, p.qty, p.revenue]),
+        ];
+        const csv = rows.map((r) => r.map(esc).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `stephans_christmas_2026_${d.date_start}_to_${d.date_end}.csv`;
+        link.click();
+    }
+
+    printChristmasReport() {
+        window.print();
+    }
+
+    async loadCatalogAudit() {
+        this.state.auditLoading = true;
+        try {
+            this.state.auditData = await this.orm.call("lucy.dashboard", "get_catalog_audit_data", []);
+        } finally {
+            this.state.auditLoading = false;
+        }
+    }
+
+    get filteredAuditItems() {
+        const items = this.state.auditData?.items || [];
+        const q = (this.state.auditSearch || "").trim().toLowerCase();
+        const f = this.state.auditFilter || "all";
+        return items.filter((item) => {
+            if (f === "vet" && !item.vet_gap) return false;
+            if (f === "cost" && !item.has_cost_gap) return false;
+            if (f === "margin" && !item.has_margin_gap) return false;
+            if (f === "listing" && !item.has_listing_gap) return false;
+            if (f === "image" && !item.has_img_gap) return false;
+            if (q && !(item.name || "").toLowerCase().includes(q) && !(item.sku || "").toLowerCase().includes(q)) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    exportAuditCsv() {
+        const rows = this.filteredAuditItems;
+        const header = ["ID", "SKU", "Product", "Price (TZS)", "Cost (TZS)", "Margin %", "Stock", "Issues"];
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [header.map(esc).join(",")].concat(
+            rows.map((r) => [
+                r.id, r.sku, r.name, r.price, r.cost, r.margin_pct ?? "", r.stock,
+                (r.issues || []).map((i) => i.label).join(" | "),
+            ].map(esc).join(","))
+        );
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sky-catalog-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    openExternal(url) {
+        if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    exportCampaignCsv() {
+        const campaign = this.state.data?.campaign;
+        if (!campaign) return;
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = [["Source", "Sessions", "Orders", "Revenue (TZS)"]]
+            .concat((campaign.sources || []).map((row) => [row.source, row.sessions, row.orders, row.revenue]));
+        rows.push([],["Category", "Sessions", "Orders", "Revenue (TZS)"]);
+        (campaign.categories || []).forEach((row) => rows.push([row.category, row.sessions, row.orders, row.revenue]));
+        const blob = new Blob([rows.map((row) => row.map(esc).join(",")).join("\n")], {type:"text/csv;charset=utf-8;"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `christmas-2026-campaign-${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
 
     get todayDayNumber() {
         return new Date().getDate().toString().padStart(2, "0");

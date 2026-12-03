@@ -37,6 +37,12 @@ def normalize_whatsapp_phone(raw_phone, default_country_code='255'):
     if digits.startswith('00') and len(digits) > 10:
         digits = digits[2:]
 
+    # Strip accidental leading 0 right after East Africa country codes (e.g. 2540712345678 -> 254712345678)
+    for ea_cc in ('255', '254', '256', '250'):
+        if digits.startswith(ea_cc + '0') and len(digits) == 13:
+            digits = ea_cc + digits[4:]
+            break
+
     # Tanzanian local 10-digit format: 07XXXXXXXX or 06XXXXXXXX
     if len(digits) == 10 and digits.startswith('0'):
         digits = default_country_code + digits[1:]
@@ -117,6 +123,17 @@ class ResUsers(models.Model):
         e164, digits, last9 = normalize_whatsapp_phone(raw_phone)
         if not digits or len(digits) < 9:
             raise UserError(_("Please enter a valid WhatsApp phone number (e.g. 0769 324 445 or +255769324445)."))
+        ea_names = {'255': 'Tanzania', '254': 'Kenya', '256': 'Uganda', '250': 'Rwanda'}
+        for cc, cname in ea_names.items():
+            if digits.startswith(cc) and len(digits) != 12:
+                raise UserError(
+                    _(
+                        "%(country)s (+%(cc)s) numbers must be 9 digits after +%(cc)s (you entered %(n)s). Please check the number and try again.",
+                        country=cname,
+                        cc=cc,
+                        n=max(0, len(digits) - 3),
+                    )
+                )
 
         UsersSudo = self.env['res.users'].sudo()
         PartnersSudo = self.env['res.partner'].sudo()

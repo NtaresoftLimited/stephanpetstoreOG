@@ -305,7 +305,20 @@
             if (timeField.selectedOptions[0]?.disabled) timeField.value = "";
         };
 
+        const CLOSED_HOLIDAYS = {
+            "2026-12-25": "Christmas Day",
+            "2026-12-26": "Boxing Day",
+            "2026-12-27": "Sunday",
+            "2026-12-31": "New Year's Eve",
+            "2027-01-01": "New Year's Day",
+        };
+
         date.addEventListener("change", () => {
+            if (date.value && CLOSED_HOLIDAYS[date.value]) {
+                window.alert(`Both grooming studios are closed on ${date.value} (${CLOSED_HOLIDAYS[date.value]}). Please select another date.`);
+                date.value = "";
+                return;
+            }
             if (date.value && new Date(date.value + "T12:00:00").getDay() === 0) {
                 window.alert("We are closed on Sundays. Please select another day for your pet's grooming.");
                 date.value = "";

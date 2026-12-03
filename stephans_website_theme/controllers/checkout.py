@@ -50,3 +50,26 @@ class StephansWebsiteSaleTZ(WebsiteSale):
         if address_values.get("phone"):
             address_values["phone"] = self._normalise_tz_phone(address_values["phone"])
         return address_values, extra_form_data
+
+    def _stamp_checkout_attribution(self):
+        try:
+            order_id = request.session.get("sale_order_id")
+            if order_id:
+                order = request.env["sale.order"].sudo().browse(order_id).exists()
+                if order:
+                    order.apply_session_attribution(
+                        first=request.session.get("stephans_utm_first") or {},
+                        last=request.session.get("stephans_utm_last") or {},
+                        whatsapp_clicked=bool(request.session.get("stephans_whatsapp_clicked")),
+                        checkout_started=True,
+                    )
+        except Exception:
+            pass
+
+    def shop_checkout(self, **post):
+        self._stamp_checkout_attribution()
+        return super().shop_checkout(**post)
+
+    def shop_payment(self, **post):
+        self._stamp_checkout_attribution()
+        return super().shop_payment(**post)

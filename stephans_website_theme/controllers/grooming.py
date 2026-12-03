@@ -56,6 +56,13 @@ VALID_TIMES = [
     for minute in (0, 30)
 ]
 VALID_TIME_VALUES = {slot["value"] for slot in VALID_TIMES}
+CLOSED_HOLIDAYS = {
+    "2026-12-25": "Christmas Day",
+    "2026-12-26": "Boxing Day",
+    "2026-12-27": "Sunday",
+    "2026-12-31": "New Year's Eve",
+    "2027-01-01": "New Year's Day",
+}
 SERVICE_XMLIDS = {
     "standard": "grooming.grooming_service_standard",
     "super_premium": "grooming.grooming_service_super",
@@ -218,6 +225,28 @@ class StephansGroomingWebsite(http.Controller):
             date = datetime.now(NAIROBI_TZ).strftime("%Y-%m-%d")
         branch = branch if branch in ("masaki", "mikocheni") else "masaki"
 
+        # Block Sundays and closed holiday dates
+        closed_reason = CLOSED_HOLIDAYS.get(date)
+        if not closed_reason:
+            try:
+                if datetime.strptime(date, "%Y-%m-%d").weekday() == 6:
+                    closed_reason = "Sunday"
+            except ValueError:
+                pass
+        if closed_reason:
+            closed_slots = [
+                {"value": s["value"], "label": f"{s['label']} (Closed)", "free_slots": 0, "status": "full", "available": False}
+                for s in VALID_TIMES
+            ]
+            return request.make_json_response({
+                "ok": True,
+                "date": date,
+                "branch": branch,
+                "closed": True,
+                "closed_reason": closed_reason,
+                "slots": closed_slots,
+            })
+
         # Calculate expected duration based on pet size & package
         duration = 1.0
         if pet_type == "dog":
@@ -313,6 +342,12 @@ class StephansGroomingWebsite(http.Controller):
             now_local = datetime.now(NAIROBI_TZ)
             if appointment_local.weekday() == 6:
                 raise ValidationError("We are closed on Sundays. Please choose Monday through Saturday.")
+            date_iso = appointment_local.strftime("%Y-%m-%d")
+            if date_iso in CLOSED_HOLIDAYS:
+                raise ValidationError(
+                    f"Both grooming studios are closed on {date_iso} ({CLOSED_HOLIDAYS[date_iso]}). "
+                    "Please choose another date."
+                )
             if appointment_local < now_local + timedelta(minutes=15):
                 raise ValidationError("Please choose a time at least 15 minutes from now.")
 

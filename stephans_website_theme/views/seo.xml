@@ -19,18 +19,23 @@
                 '/terms': 'Terms of use for shopping, delivery, grooming and Paw Points at Stephan\'s Pet Store.',
                 '/privacy': 'How Stephan\'s Pet Store collects, uses, protects and shares personal information.',
                 '/blog': 'Pet care advice, product guides and news from Stephan\'s Pet Store.',
-                '/grooming-policy': 'Review the Stephan\'s Pet Store grooming safety and health policy before your appointment.'
+                '/grooming-policy': 'Review the Stephan\'s Pet Store grooming safety and health policy before your appointment.',
+                '/christmas': 'Christmas 2026 gifts for dogs, cats and small animals at Stephan\'s Pet Store Masaki, Mikocheni and online.',
+                '/christmas/dogs': 'Christmas 2026 gifts, treats and toys selected for dogs at Stephan\'s Pet Store Dar es Salaam.',
+                '/christmas/cats': 'Christmas 2026 gifts, treats and enrichment selected for cats at Stephan\'s Pet Store Dar es Salaam.',
+                '/christmas/small-animals': 'Christmas 2026 gifts and essentials for rabbits, guinea pigs, birds and small companions at Stephan\'s Pet Store.'
             }"/>
 
             <t t-set="current_path" t-value="request.httprequest.path"/>
-            <t t-set="canonical_path" t-value="'/' if current_path == '/stephans-preview' else current_path"/>
             <t t-set="is_product_page" t-value="bool(product or (main_object and main_object._name == 'product.template'))"/>
+            <t t-set="canonical_product_obj" t-value="product or (main_object if (main_object and main_object._name == 'product.template') else None)"/>
+            <t t-set="canonical_path" t-value="canonical_product_obj.website_url if (canonical_product_obj and canonical_product_obj.website_url) else ('/' if current_path == '/stephans-preview' else current_path)"/>
+            <t t-set="is_noindex_page" t-value="bool(no_index) or '/page/' in current_path or bool(request.httprequest.args.get('search')) or any(current_path.startswith(p) for p in ('/shop/cart', '/shop/checkout', '/shop/payment', '/shop/address', '/shop/wishlist', '/my', '/web', '/payment'))"/>
 
-            <!-- Canonical & Language Links -->
-            <link rel="canonical" t-att-href="'https://www.stephanspetstore.co.tz' + canonical_path"/>
+            <!-- Language Links & Robots (Single Canonical is rendered by replacing Odoo core canonical below) -->
             <link rel="alternate" hreflang="en-TZ" t-att-href="'https://www.stephanspetstore.co.tz' + canonical_path"/>
             <link rel="alternate" hreflang="x-default" t-att-href="'https://www.stephanspetstore.co.tz' + canonical_path"/>
-            <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
+            <meta t-if="not is_noindex_page" name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
 
             <!-- Meta Description -->
             <t t-if="not meta_description">
@@ -67,6 +72,10 @@
             <!-- Cloudflare Web Analytics Beacon -->
             <t t-set="stephans_cf_token" t-value="request.env['ir.config_parameter'].sudo().get_param('website.cloudflare_analytics_token')"/>
             <script t-if="stephans_cf_token and not editable" defer="defer" src="https://static.cloudflareinsights.com/beacon.min.js" t-attf-data-cf-beacon='{"token": "{{ stephans_cf_token }}"}'/>
+
+            <!-- Meta Pixel is disabled until an administrator configures stephans.meta_pixel_id. -->
+            <t t-set="stephans_meta_pixel" t-value="request.env['ir.config_parameter'].sudo().get_param('stephans.meta_pixel_id')"/>
+            <script t-if="stephans_meta_pixel and not editable" id="stephans-meta-config" type="application/json" t-att-data-pixel-id="stephans_meta_pixel">{}</script>
 
             <!-- Geo Targeting & Local SEO for Tanzania -->
             <meta name="geo.region" content="TZ-02"/>
@@ -328,29 +337,9 @@
                 </script>
             </t>
 
-            <!-- Breadcrumb Schema for Stores, Grooming, Shop and FAQ -->
-            <t t-if="current_path in ('/stores', '/stores/masaki', '/stores/mikocheni', '/grooming', '/contact', '/faq', '/delivery', '/return-policy', '/shop')">
-                <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.stephanspetstore.co.tz/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "<t t-esc="(additional_title or title or 'Stephan\'s Pet Store').split('|')[0].strip()"/>",
-      "item": "<t t-esc="'https://www.stephanspetstore.co.tz' + current_path"/>"
-    }
-  ]
-}
-                </script>
-            </t>
+        </xpath>
+        <xpath expr="//head//link[@rel='canonical']" position="replace">
+            <link rel="canonical" t-att-href="'https://www.stephanspetstore.co.tz' + canonical_path"/>
         </xpath>
     </template>
 </odoo>

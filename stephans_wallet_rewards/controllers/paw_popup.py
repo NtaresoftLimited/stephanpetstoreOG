@@ -120,6 +120,14 @@ class PawPointsPopupController(http.Controller):
             # Security: Never expose or return raw OTP in responses or frontend.
             self._clear_wa_session()
             _logger.warning("Paw Points Popup: WhatsApp OTP not delivered to %s: %s", masked_phone, gateway_res)
+            gw_msg = str(gateway_res.get("message") if isinstance(gateway_res, dict) else gateway_res or "").lower()
+            if "jid does not exist" in gw_msg or "not exist on whatsapp" in gw_msg:
+                return {
+                    "ok": False,
+                    "error": _(
+                        "This number isn't registered on WhatsApp. Please double-check the digits or enter a WhatsApp-registered number."
+                    ),
+                }
             return {
                 "ok": False,
                 "error": _(

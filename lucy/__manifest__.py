@@ -1,6 +1,6 @@
 {
     "name": "LuCy Management Console",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.3.0",
     "category": "Productivity/Dashboard",
     "summary": "Administrator console for commerce, grooming, website and inventory",
     "author": "Stephan's Pet Store",
@@ -18,7 +18,7 @@
         "stephans_website_theme",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/lucy_actions.xml",
         "views/website_navigation_views.xml",
         "views/lucy_menus.xml",
