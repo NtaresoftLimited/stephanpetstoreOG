@@ -454,12 +454,25 @@ class PosDetails(models.TransientModel):
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
         doc_url = f"{base_url}/web/content/{attachment.id}/{file_name}?access_token={attachment.access_token}"
         
+        from odoo.exceptions import UserError
+        ICP = self.env['ir.config_parameter'].sudo()
+        api_key = (
+            ICP.get_param('stephans_whatsapp.api_key')
+            or ICP.get_param('techovers_whatsapp.api_key')
+        )
+        if not api_key:
+            default_inst = self.env['whatsapp.instance'].sudo().get_default_instance() if 'whatsapp.instance' in self.env else False
+            if default_inst and default_inst.token:
+                api_key = default_inst.token
+        if not api_key:
+            raise UserError("WhatsApp API key is not configured. Please set 'stephans_whatsapp.api_key' in System Parameters.")
+
         import requests
         url = "https://wasenderapi.com/api/send-message"
         headers = {
             "Content-Type": "application/json",
-            "Authorization": "Bearer 99fdd082b088ec50a4461bd03796de7e9a892770feddb7d8f0ed6e800e126856",
-            "User-Agent": "Odoo/18.0"
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "Odoo/20.0"
         }
         
         report_label = "Weekly" if self.is_weekly_report else "Daily"

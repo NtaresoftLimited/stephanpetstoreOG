@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form_wooble" model="ir.ui.view">
+        <field name="name">Wooble Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <field
+                    name="wooble_collection_api_key"
+                    string="Collection API Key (M-Pesa / Tigo / Airtel)"
+                    invisible="code != 'wooble'"
+                    required="is_live and code == 'wooble'"
+                />
+                <field
+                    name="wooble_collection_api_secret"
+                    string="Collection API Secret"
+                    invisible="code != 'wooble'"
+                    required="is_live and code == 'wooble'"
+                    widget="password"
+                />
+                <field
+                    name="wooble_card_api_key"
+                    string="Card API Key (Visa / Mastercard)"
+                    invisible="code != 'wooble'"
+                />
+                <field
+                    name="wooble_card_api_secret"
+                    string="Card API Secret"
+                    invisible="code != 'wooble'"
+                    widget="password"
+                />
+                <field
+                    name="wooble_sandbox_url"
+                    string="Sandbox Base URL"
+                    invisible="code != 'wooble' or is_live"
+                />
+                <div colspan="2" invisible="code != 'wooble'" class="mt-2">
+                    <button
+                        name="action_wooble_test_connection"
+                        type="object"
+                        string="Test Wooble Connection &amp; Check Balances"
+                        class="btn btn-secondary"
+                    />
+                    <div class="alert alert-info mt-3 mb-0" role="status">
+                        <strong>Wooble Portal Setup Details:</strong><br/>
+                        • <strong>Mobile Money Callback URL:</strong> <code>https://www.stephanspetstore.co.tz/payment/wooble/callback/mno</code><br/>
+                        • <strong>Card Payments Callback URL:</strong> <code>https://www.stephanspetstore.co.tz/payment/wooble/callback/card</code><br/>
+                        • <strong>Server IP to whitelist (email info@payguard.co.tz):</strong> <code>166.1.227.63</code>
+                    </div>
+                </div>
+            </group>
+        </field>
+    </record>
+
+</odoo>

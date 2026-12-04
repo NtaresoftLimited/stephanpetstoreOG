@@ -1,0 +1,58 @@
+/* Stephan's Minimalist Tanzania Checkout */
+#shop_checkout,
+#wrap .oe_website_sale .o_wsale_checkout_layout {
+    --stephans-brown: #4E2A15;
+    --stephans-accent: #c77e35;
+    --stephans-cream: #F8F5F0;
+    --stephans-border: #E8E0D8;
+}
+
+.oe_website_sale .o_portal_address_form .form-control,
+.oe_website_sale .o_portal_address_form .form-select,
+#shop_checkout .form-control,
+#shop_checkout .form-select {
+    border-radius: 10px;
+    border-color: #dfd6cc;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.95rem;
+}
+
+.oe_website_sale .o_portal_address_form .form-control:focus,
+.oe_website_sale .o_portal_address_form .form-select:focus {
+    border-color: #c77e35;
+    box-shadow: 0 0 0 0.2rem rgba(199, 126, 53, 0.16);
+}
+
+.oe_website_sale .o_portal_address_form .col-form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #4E2A15;
+}
+
+.stephans-checkout-note,
+.stephans-checkout-prepay {
+    background: #F8F5F0;
+    border: 1px solid #E8E0D8;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #5c5047;
+}
+
+.stephans-checkout-note strong,
+.stephans-checkout-prepay strong {
+    color: #4E2A15;
+}
+
+.stephans-checkout-note__item + .stephans-checkout-note__item {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #E2D8CE;
+}
+
+.stephans-checkout-prepay a {
+    color: #c77e35;
+    font-weight: 600;
+    text-decoration: underline;
+}

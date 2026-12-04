@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Stephan's white minimalist redesign: PHONES ONLY (max-width: 767px).
+   Desktop is untouched: every visual rule below lives inside the media query.
+   The only rules outside it hide the phone-only additions (.sm-only) on larger
+   screens, and the print stylesheet at the end.
+   Loaded by views/homepage.xml and views/grooming.xml.
+   ========================================================================== */
+
+.sm-only { display: none !important; }
+
+@media (max-width: 767px) {
+  :root {
+    --mr-ink: #3E220F;
+    --mr-muted: #6B5E54;
+    --mr-faint: #8B7D72;
+    --mr-amber: #C77E35;
+    --mr-cream: #FBF8F5;
+    --mr-line: #EAE3D9;
+    --mr-serif: "Playfair Display", Georgia, serif;
+    --mr-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .sm-only { display: revert !important; }
+  div.sm-only, p.sm-only, section.sm-only, a.sm-only { display: block !important; }
+
+  /* ---------------------------------------------------------------- HOME */
+  .stephans-home { display: flex; flex-direction: column; background: #fff; color: var(--mr-ink); }
+  .stephans-home > .stephans-hero      { order: 1; }
+  .stephans-home > .stephans-grooming  { order: 2; }   /* grooming first after the hero */
+  .stephans-home > .stephans-pets      { order: 3; }
+  .stephans-home > .stephans-categories{ order: 4; }
+  .stephans-home > .stephans-paw-card  { order: 5; }
+  .stephans-home > .stephans-arrivals  { order: 6; }
+  .stephans-home > .stephans-reviews   { order: 7; }
+  .stephans-home > .stephans-newsletter{ order: 8; }
+
+  .stephans-home .stephans-kicker { color: var(--mr-amber); font-size: 12px; font-weight: 600; letter-spacing: .16em; margin: 0 0 10px; }
+  .stephans-home h1, .stephans-home h2 { font-family: var(--mr-serif); font-weight: 500; letter-spacing: -.01em; color: var(--mr-ink); }
+  .stephans-home .stephans-section { padding: 0 0 48px; }
+  .stephans-home .stephans-heading { text-align: left; margin-bottom: 20px; }
+  .stephans-home .stephans-heading h2 { font-size: 28px; line-height: 1.15; }
+  .stephans-home .stephans-heading h2 br { display: none; }
+
+  /* Hero: text first on white, store photo as a rounded card below */
+  .stephans-home .stephans-hero {
+    height: auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch;
+    padding: 36px 20px 40px; background: #fff !important;
+  }
+  .stephans-home .stephans-hero__shade { display: none; }
+  .stephans-home .stephans-hero__content { text-align: left; max-width: none; }
+  .stephans-home .stephans-kicker--light { color: var(--mr-amber); }
+  .stephans-home .stephans-hero h1 { color: var(--mr-ink); text-shadow: none; font-size: 40px; line-height: 1.06; margin: 0; }
+  .stephans-home .stephans-hero__intro { font-size: 16px; line-height: 1.6; color: var(--mr-muted); margin: 16px 0 0; }
+  .stephans-home .stephans-hero__actions { justify-content: flex-start; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .stephans-home .stephans-hero__actions .stephans-button { flex: 1 1 140px; }
+  .stephans-home .stephans-hero::after {
+    content: ""; display: block; order: 2; margin-top: 28px; aspect-ratio: 5 / 4; border-radius: 24px;
+    border: 1px solid var(--mr-line);
+    background: var(--mr-cream) url("/stephans_website_theme/static/src/images/hero/hero-stephans.webp") 48% 100% / cover no-repeat;
+  }
+
+  /* Buttons: brown pills, no icons */
+  .stephans-home .stephans-button { min-height: 50px; border-radius: 999px; font-size: 15px; font-weight: 600; letter-spacing: 0; padding: 0 22px; }
+  .stephans-home .stephans-button img { display: none; }
+  .stephans-home .stephans-button--dark { background: var(--mr-ink); border: 1px solid var(--mr-ink); color: #fff; }
+  .stephans-home .stephans-button--outline { background: #fff; border: 1px solid var(--mr-ink); color: var(--mr-ink); }
+  .stephans-home .stephans-button--plain { border: 1px solid var(--mr-line); color: var(--mr-ink); }
+
+  /* Grooming studio card (focus section) */
+  .stephans-home .stephans-grooming {
+    min-height: 0; display: block; background: #fff !important; padding: 0 20px 44px;
+  }
+  .stephans-home .stephans-grooming::before {
+    content: ""; position: static; display: block; height: 210px;
+    border: 1px solid var(--mr-line); border-bottom: 0; border-radius: 24px 24px 0 0;
+    background: var(--mr-cream) url("/stephans_website_theme/static/src/images/banners/grooming-banner.webp") 70% center / cover no-repeat;
+  }
+  .stephans-home .stephans-grooming .stephans-container { width: 100%; border: 1px solid var(--mr-line); border-top: 0; border-radius: 0 0 24px 24px; padding: 24px 20px 26px; }
+  .stephans-home .stephans-grooming__content { max-width: none; }
+  .stephans-home .stephans-grooming h2 { font-size: 30px; line-height: 1.12; margin: 0 0 10px; }
+  .stephans-home .stephans-grooming h2 br { display: none; }
+  .stephans-home .stephans-grooming__content > p:not(.stephans-kicker) { font-size: 15px; line-height: 1.6; color: var(--mr-muted); margin: 0 0 18px; }
+  .stephans-home .stephans-grooming__prices { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+  .stephans-home .stephans-grooming__prices > div { border: 1px solid var(--mr-line); border-radius: 16px; padding: 12px 14px; background: var(--mr-cream); }
+  .stephans-home .stephans-grooming__prices span { display: block; font-size: 13px; color: var(--mr-muted); }
+  .stephans-home .stephans-grooming__prices b { font-size: 15px; font-weight: 600; color: var(--mr-ink); font-variant-numeric: tabular-nums; }
+  .stephans-home .stephans-grooming__studios { display: flex !important; gap: 8px; margin: 0 0 20px; }
+  .stephans-home .stephans-grooming__studios span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--mr-line); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+  .stephans-home .stephans-grooming .stephans-button { width: 100%; }
+  .stephans-home .stephans-grooming__more { margin-top: 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--mr-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Shop by pet: compact hairline row */
+  .stephans-home .stephans-pets { grid-template-columns: repeat(4, 1fr); background: #fff; border-block: 1px solid var(--mr-line); margin: 0 0 40px; }
+  .stephans-home .stephans-pets a { min-height: 104px; gap: 6px; border-right: 1px solid var(--mr-line) !important; border-bottom: 0 !important; }
+  .stephans-home .stephans-pets a:last-child { border-right: 0 !important; }
+  .stephans-home .stephans-pets img { width: 40px; height: 40px; }
+  .stephans-home .stephans-pets strong { font-size: 10.5px; letter-spacing: .06em; text-align: center; }
+  .stephans-home .stephans-pets span { display: none; }
+
+  /* Categories: bordered cards, grooming card highlighted */
+  .stephans-home .stephans-categories { padding-top: 0; }
+  .stephans-home .stephans-categories__grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stephans-home .stephans-categories__grid a {
+    min-height: 0; padding: 16px; align-items: flex-start; justify-content: flex-start; gap: 8px;
+    border: 1px solid var(--mr-line) !important; border-radius: 18px; background: #fff;
+  }
+  .stephans-home .stephans-categories__grid a:last-child { grid-column: 1 / -1; background: var(--mr-cream); flex-direction: row; align-items: center; }
+  .stephans-home .stephans-categories__grid img { width: 36px; height: 36px; }
+  .stephans-home .stephans-categories__grid strong { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--mr-ink); }
+  .stephans-home .stephans-categories__grid span { font-size: 13px; color: var(--mr-muted); }
+  .stephans-home .stephans-categories__grid a:last-child span { margin-left: auto; }
+
+  /* Paw Points card */
+  .stephans-home .stephans-paw-card { padding: 0 0 44px; }
+  .stephans-home .stephans-paw-card__box { background: var(--mr-cream); border: 1px solid var(--mr-line); border-radius: 24px; padding: 22px; }
+  .stephans-home .stephans-paw-card__box img { width: 44px; height: 44px; }
+  .stephans-home .stephans-paw-card h2 { font-size: 24px; margin: 12px 0 6px; }
+  .stephans-home .stephans-paw-card p { font-size: 14.5px; line-height: 1.55; color: var(--mr-muted); margin: 0; }
+  .stephans-home .stephans-paw-card__cta {
+    display: flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 48px;
+    border-radius: 999px; background: var(--mr-ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+
+  /* Best sellers */
+  .stephans-home .stephans-products { gap: 16px 12px; }
+  .stephans-home .stephans-product__image { border-radius: 18px; background: var(--mr-cream); padding: 16px; }
+  .stephans-home .stephans-products article h3 { font-size: 14px; font-weight: 500; line-height: 1.35; margin: 10px 0 2px; }
+  .stephans-home .stephans-products article h3 a { color: var(--mr-ink); }
+  .stephans-home .stephans-products article small { font-size: 10.5px; letter-spacing: .1em; color: var(--mr-faint); }
+  .stephans-home .stephans-products article > strong { font-size: 14.5px; font-weight: 600; color: var(--mr-ink); }
+  .stephans-home .stephans-section__action { margin-top: 24px; }
+  .stephans-home .stephans-section__action .stephans-button { width: 100%; }
+
+  /* Reviews */
+  .stephans-home .stephans-reviews { background: #fff; padding-top: 4px; }
+  .stephans-home .stephans-reviews__grid { gap: 10px; }
+  .stephans-home .stephans-reviews blockquote { text-align: left; border: 1px solid var(--mr-line) !important; border-radius: 20px; padding: 18px; }
+  .stephans-home .stephans-reviews blockquote p { font-size: 16px; line-height: 1.55; margin: 8px 0 10px; }
+
+  /* Newsletter */
+  .stephans-home .stephans-newsletter__box { background: var(--mr-cream); border: 1px solid var(--mr-line); border-radius: 24px; padding: 24px 20px; min-height: 0; }
+  .stephans-home .stephans-newsletter h2 { font-size: 26px; }
+  .stephans-home .stephans-newsletter h2 br { display: none; }
+  .stephans-home .stephans-newsletter__form { flex-direction: column; }
+  .stephans-home .stephans-newsletter__form input { height: 50px; border-radius: 14px; border-color: var(--mr-line); }
+  .stephans-home .stephans-newsletter__form button { height: 50px; border-radius: 999px; background: var(--mr-ink); font-size: 15px; font-weight: 600; }
+  .stephans-home .stephans-newsletter__image { display: none; }
+
+  /* ------------------------------------------------------------- GROOMING */
+  .grooming-site { background: #fff; color: var(--mr-ink); }
+  .grooming-site .grooming-container { width: calc(100% - 40px); }
+  .grooming-site .grooming-kicker { color: var(--mr-amber); font-size: 12px; font-weight: 600; letter-spacing: .16em; }
+  .grooming-site .grooming-header { background: #fff; padding: 32px 0 20px; text-align: left; }
+  .grooming-site .grooming-title { font-family: var(--mr-serif); font-weight: 500; font-size: 36px; line-height: 1.06; color: var(--mr-ink); text-align: left; }
+  .grooming-site .grooming-subtitle { font-size: 15px; color: var(--mr-muted); margin: 12px 0 0; text-align: left; }
+  .grooming-site .grooming-tabs { margin-top: 22px; gap: 8px; border: 0; background: none; box-shadow: none; padding: 0; }
+  .grooming-site .grooming-tab-divider { display: none; }
+  .grooming-site .grooming-tab { flex: 1; border: 1px solid var(--mr-line); border-radius: 14px; background: #fff; min-height: 54px; color: var(--mr-ink); }
+  .grooming-site .grooming-tab.active { border: 1.5px solid var(--mr-ink); background: var(--mr-cream); }
+  .grooming-site .grooming-tab.active::after { display: none; }
+
+  .grooming-site .grooming-packages-section { background: #fff; padding: 8px 0 32px; }
+  .grooming-site .grooming-packages-grid { gap: 14px; }
+  .grooming-site .grooming-pkg-card { position: relative; text-align: left; align-items: flex-start; border: 1px solid var(--mr-line); border-radius: 20px; padding: 20px; box-shadow: none; background: #fff; }
+  .grooming-site #card-signature { border: 1.5px solid var(--mr-ink); background: var(--mr-cream); margin-top: 8px; }
+  .grooming-site .grooming-pkg-badge { position: absolute; top: -11px; left: 18px; right: auto; transform: none; background: var(--mr-ink); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .1em; padding: 4px 10px; }
+  .grooming-site .grooming-pkg-icon { display: none; }
+  .grooming-site .grooming-pkg-title { font-family: var(--mr-sans); font-size: 18px; font-weight: 600; margin: 0; }
+  .grooming-site .grooming-pkg-desc { font-size: 14px; color: var(--mr-muted); margin: 6px 0 0; }
+  .grooming-site .grooming-pkg-line { display: none; }
+  .grooming-site .grooming-pkg-price-label { margin-top: 14px; font-size: 13px; color: var(--mr-muted); text-transform: none; letter-spacing: 0; }
+  .grooming-site .grooming-pkg-price { font-family: var(--mr-serif); font-size: 26px; font-weight: 500; color: var(--mr-ink); }
+  .grooming-site .grooming-pkg-action { margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--mr-ink); }
+
+  .grooming-site .grooming-pricelist { padding: 0 0 32px; }
+  .grooming-site .grooming-pricelist__title { font-family: var(--mr-serif); font-weight: 500; font-size: 26px; margin: 0 0 14px; color: var(--mr-ink); }
+  .grooming-site .grooming-pricelist__table { border: 1px solid var(--mr-line); border-radius: 16px; overflow-x: auto; margin-bottom: 12px; }
+  .grooming-site .grooming-pricelist table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .grooming-site .grooming-pricelist caption { caption-side: top; text-align: left; padding: 12px 14px 4px; font-weight: 600; color: var(--mr-ink); }
+  .grooming-site .grooming-pricelist caption span { font-weight: 400; color: var(--mr-muted); }
+  .grooming-site .grooming-pricelist th, .grooming-site .grooming-pricelist td { padding: 10px; text-align: left; white-space: nowrap; }
+  .grooming-site .grooming-pricelist thead th { background: var(--mr-cream); font-weight: 600; font-size: 12.5px; }
+  .grooming-site .grooming-pricelist tbody tr { border-top: 1px solid var(--mr-line); }
+  .grooming-site .grooming-pricelist tbody th { font-weight: 500; }
+  .grooming-site .grooming-pricelist__note { font-size: 13px; color: var(--mr-muted); margin: 4px 0 0; }
+
+  .grooming-site .grooming-booking-section { background: #fff; padding: 8px 0 40px; }
+  .grooming-site .grooming-booking-title { font-family: var(--mr-serif); font-weight: 500; font-size: 30px; text-align: left; color: var(--mr-ink); }
+  .grooming-site .grooming-holiday-card { border: 1px solid var(--mr-line); border-radius: 20px; box-shadow: none; background: #fff; }
+  .grooming-site .grooming-form { border: 1px solid var(--mr-line); border-radius: 24px; padding: 18px 16px 20px; box-shadow: none; background: #fff; }
+  .grooming-site .grooming-form-grid { gap: 10px; }
+  .grooming-site .grooming-step { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mr-amber); padding-top: 14px; }
+  .grooming-site .grooming-step:first-child { padding-top: 0; }
+  .grooming-site .grooming-input,
+  .grooming-site .grooming-select,
+  .grooming-site .grooming-pet-select__trigger {
+    min-height: 50px; border: 1px solid var(--mr-line); border-radius: 14px; background-color: #fff;
+    font-size: 16px; /* 16px stops iOS zooming into fields */ color: var(--mr-ink); box-shadow: none;
+  }
+  .grooming-site .grooming-input:focus,
+  .grooming-site .grooming-select:focus { border-color: var(--mr-ink); outline: 2px solid rgba(62, 34, 15, .12); outline-offset: 0; }
+  .grooming-site .grooming-textarea { min-height: 96px; }
+  .grooming-site .grooming-addon-option { border: 1px solid var(--mr-line); border-radius: 14px; }
+  .grooming-site .grooming-addon-option:has(input:checked) { border: 1.5px solid var(--mr-ink); background: var(--mr-cream); }
+  .grooming-site .grooming-included-box,
+  .grooming-site .grooming-policy-box { border: 1px solid var(--mr-line); border-radius: 18px; background: #fff; box-shadow: none; }
+  .grooming-site .grooming-total-box { border: 1.5px solid var(--mr-ink); border-radius: 18px; background: var(--mr-cream); }
+  .grooming-site .grooming-total-amount { font-family: var(--mr-serif); font-size: 28px; color: var(--mr-ink); }
+  .grooming-site .grooming-submit-btn { width: 100%; min-height: 54px; border-radius: 999px; background: var(--mr-ink); font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+}
+
+/* ==========================================================================
+   PRINT (all screen sizes): clean pages without site chrome or widgets.
+   ========================================================================== */
+@media print {
+  .stephans-master-header, .stephans-footer, .stephans-trust,
+  #stephans-lucy-fab, #stephans-lucy-panel, #stephans-cart-drawer, #stephans-cart-backdrop,
+  #sp-hours-announcement, .stephans-search-modal, .o_paw_points_popup, .sky-banners,
+  .stephans-newsletter, .stephans-hero__actions, .grooming-submit-btn, .grooming-tabs,
+  .o_website_cookie_bar, #website_cookies_bar { display: none !important; }
+  html, body, #wrapwrap, .stephans-theme { background: #fff !important; color: #000 !important; overflow: visible !important; }
+  .stephans-hero { height: auto !important; min-height: 0 !important; background: none !important; padding: 0 0 16px !important; }
+  .stephans-hero__shade { display: none !important; }
+  .stephans-hero h1 { color: #000 !important; text-shadow: none !important; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 10px; color: #555; }
+  section, article, table, blockquote, .grooming-pkg-card, .legal-text h2 { break-inside: avoid; }
+}

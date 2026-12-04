@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every install/upgrade: adds any region, district or Dar es Salaam area from
+         data/tanzania_locations.json that is not in the database yet. Never renames or deletes. -->
+    <function model="res.city" name="_stephans_seed_tz_locations"/>
+</odoo>

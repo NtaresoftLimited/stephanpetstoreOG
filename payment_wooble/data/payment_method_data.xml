@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="payment_method_wooble_mpesa" model="payment.method">
+        <field name="name">M-Pesa (Vodacom)</field>
+        <field name="code">wooble_mpesa</field>
+        <field name="sequence">10</field>
+        <field name="active">True</field>
+        <field name="provider_id" ref="payment_wooble.payment_provider_wooble"/>
+        <field name="image" type="bytes" file="payment/static/img/mpesa.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.tz')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.TZS')])]"/>
+    </record>
+
+    <record id="payment_method_wooble_tigo" model="payment.method">
+        <field name="name">Mixx by Yas (Tigo Pesa)</field>
+        <field name="code">wooble_tigo</field>
+        <field name="sequence">20</field>
+        <field name="active">True</field>
+        <field name="provider_id" ref="payment_wooble.payment_provider_wooble"/>
+        <field name="image" type="bytes" file="payment_wooble/static/img/wooble.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.tz')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.TZS')])]"/>
+    </record>
+
+    <record id="payment_method_wooble_airtel" model="payment.method">
+        <field name="name">Airtel Money</field>
+        <field name="code">wooble_airtel</field>
+        <field name="sequence">30</field>
+        <field name="active">True</field>
+        <field name="provider_id" ref="payment_wooble.payment_provider_wooble"/>
+        <field name="image" type="bytes" file="payment_wooble/static/img/wooble.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.tz')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.TZS')])]"/>
+    </record>
+
+    <record id="payment_method_wooble_card" model="payment.method">
+        <field name="name">Visa / Mastercard</field>
+        <field name="code">wooble_card</field>
+        <field name="sequence">40</field>
+        <field name="active">True</field>
+        <field name="provider_id" ref="payment_wooble.payment_provider_wooble"/>
+        <field name="image" type="bytes" file="payment/static/img/card.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.TZS'), ref('base.USD')])]"/>
+    </record>
+
+</odoo>

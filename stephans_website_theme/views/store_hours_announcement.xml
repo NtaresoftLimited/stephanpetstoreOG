@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="stephans_store_hours_announcement" name="Stephan's Store Hours Announcement">
+        <div id="sp-hours-announcement" class="sp-hours-announcement" role="dialog" aria-modal="true" aria-labelledby="sp-hours-title" aria-describedby="sp-hours-summary" aria-hidden="true">
+            <div class="sp-hours-announcement__backdrop" data-sp-hours-close=""></div>
+            <section class="sp-hours-announcement__panel" role="document">
+                <div class="sp-hours-announcement__handle" aria-hidden="true"></div>
+
+                <header class="sp-hours-announcement__header">
+                    <div class="sp-hours-announcement__header-copy">
+                        <div class="sp-hours-announcement__kicker">DECEMBER 2026 &amp; NEW YEAR</div>
+                        <h2 id="sp-hours-title" class="sp-hours-announcement__title">Holiday hours</h2>
+                        <p id="sp-hours-summary" class="sp-hours-announcement__summary">Masaki and Mikocheni. The online shop stays open.</p>
+                    </div>
+                    <button type="button" class="sp-hours-announcement__close" data-sp-hours-close="" aria-label="Close">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18"/>
+                        </svg>
+                    </button>
+                </header>
+
+                <div class="sp-hours-announcement__body">
+                    <div class="sp-hours-announcement__group-label">SHORTER HOURS</div>
+                    <div class="sp-hours-announcement__row">
+                        <div class="sp-hours-announcement__row-copy">
+                            <div class="sp-hours-announcement__date">Wed 9 Dec</div>
+                            <div class="sp-hours-announcement__why">Independence &amp; Republic Day</div>
+                        </div>
+                        <span class="sp-hours-announcement__time">9 AM–6 PM</span>
+                    </div>
+                    <div class="sp-hours-announcement__row">
+                        <div class="sp-hours-announcement__row-copy">
+                            <div class="sp-hours-announcement__date">Thu 24 Dec</div>
+                            <div class="sp-hours-announcement__why">Christmas Eve</div>
+                        </div>
+                        <span class="sp-hours-announcement__time">9 AM–6 PM</span>
+                    </div>
+
+                    <div class="sp-hours-announcement__group-label sp-hours-announcement__group-label--spaced">CLOSED</div>
+                    <div class="sp-hours-announcement__row">
+                        <div class="sp-hours-announcement__row-copy">
+                            <div class="sp-hours-announcement__date">Fri 25 – Sun 27 Dec</div>
+                            <div class="sp-hours-announcement__why">Christmas Day, Boxing Day, Sunday</div>
+                        </div>
+                        <span class="sp-hours-announcement__closed-pill">Closed</span>
+                    </div>
+                    <div class="sp-hours-announcement__row">
+                        <div class="sp-hours-announcement__row-copy">
+                            <div class="sp-hours-announcement__date">Thu 31 Dec – Fri 1 Jan</div>
+                            <div class="sp-hours-announcement__why">New Year’s Eve, New Year’s Day</div>
+                        </div>
+                        <span class="sp-hours-announcement__closed-pill">Closed</span>
+                    </div>
+
+                    <div class="sp-hours-announcement__reopen">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C77E35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m5 12 5 5 9-10"/>
+                        </svg>
+                        <span>Normal hours from <strong>Sat 2 Jan 2027</strong></span>
+                    </div>
+
+                    <div class="sp-hours-announcement__group-label sp-hours-announcement__group-label--branches">OUR BRANCHES</div>
+                    <div class="sp-hours-announcement__branches">
+                        <div class="sp-hours-announcement__branch-card">
+                            <div class="sp-hours-announcement__branch-name">
+                                <img src="/stephans_website_theme/static/src/images/icons/icon-location-header.svg" alt="" aria-hidden="true"/>
+                                <span>Masaki</span>
+                            </div>
+                            <div class="sp-hours-announcement__branch-phone">+255 786 627 873</div>
+                            <div class="sp-hours-announcement__branch-actions">
+                                <a href="tel:+255786627873" class="sp-hours-announcement__pill">Call</a>
+                                <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-6.7452,39.2825" target="_blank" rel="noopener" class="sp-hours-announcement__pill">Directions</a>
+                            </div>
+                        </div>
+                        <div class="sp-hours-announcement__branch-card">
+                            <div class="sp-hours-announcement__branch-name">
+                                <img src="/stephans_website_theme/static/src/images/icons/icon-location-header.svg" alt="" aria-hidden="true"/>
+                                <span>Mikocheni</span>
+                            </div>
+                            <div class="sp-hours-announcement__branch-phone">+255 769 324 445</div>
+                            <div class="sp-hours-announcement__branch-actions">
+                                <a href="tel:+255769324445" class="sp-hours-announcement__pill">Call</a>
+                                <a href="https://www.google.com/maps/dir/?api=1&amp;destination=-6.7733,39.2699" target="_blank" rel="noopener" class="sp-hours-announcement__pill">Directions</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="sp-hours-announcement__delivery-note">
+                        Same-day Dar es Salaam delivery for orders confirmed before 5:00 PM. Holiday delivery may vary on closed days — confirm urgent orders on WhatsApp.
+                    </p>
+                </div>
+
+                <footer class="sp-hours-announcement__footer">
+                    <button type="button" class="sp-hours-announcement__got-it" data-sp-hours-close="">Got it</button>
+                </footer>
+            </section>
+        </div>
+    </template>
+</odoo>

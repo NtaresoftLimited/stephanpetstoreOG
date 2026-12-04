@@ -4,6 +4,13 @@ from odoo.exceptions import ValidationError
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    def action_archive(self):
+        # Automatically uncheck available_in_pos so active POS sessions never block archiving
+        pos_templates = self.filtered(lambda p: p.available_in_pos)
+        if pos_templates:
+            pos_templates.sudo().write({'available_in_pos': False})
+        return super().action_archive()
+
     @api.constrains('list_price', 'image_1920', 'categ_id', 'type', 'is_storable')
     def _check_required_fields_for_save(self):
         if self.env.context.get('install_mode'):
@@ -38,13 +45,23 @@ class ProductTemplate(models.Model):
             import base64
             
             url = "https://wasenderapi.com/api/send-message"
+            ICP = self.env['ir.config_parameter'].sudo()
+            api_key = (
+                ICP.get_param('stephans_whatsapp.api_key')
+                or ICP.get_param('techovers_whatsapp.api_key')
+            )
+            if not api_key:
+                default_inst = self.env['whatsapp.instance'].sudo().get_default_instance() if 'whatsapp.instance' in self.env else False
+                if default_inst and default_inst.token:
+                    api_key = default_inst.token
+
             headers = {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer 99fdd082b088ec50a4461bd03796de7e9a892770feddb7d8f0ed6e800e126856",
-                "User-Agent": "Odoo/18.0"
+                "Authorization": f"Bearer {api_key or ''}",
+                "User-Agent": "Odoo/20.0"
             }
             
-            base_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
+            base_url = ICP.get_param('web.base.url') or ''
             
             for record in records:
                 if hasattr(record, 'approval_state') and record.approval_state == 'draft':
@@ -52,11 +69,11 @@ class ProductTemplate(models.Model):
                     product_price = record.list_price or 0.0
                     product_link = f"{base_url}/web#id={record.id}&model=product.template&view_type=form"
                     
-                    message = f"🔔 *New Product Needs Approval*\\n\\n"
-                    message += f"📦 *Product Name:* {product_name}\\n"
-                    message += f"💰 *Sales Price:* TZS {product_price:,.2f}\\n\\n"
-                    message += f"It is currently blocked from sales and inventory until you review and Approve it.\\n\\n"
-                    message += f"👉 *Click here to review and approve:* \\n{product_link}"
+                    message = f"🔔 *New Product Needs Approval*\n\n"
+                    message += f"📦 *Product Name:* {product_name}\n"
+                    message += f"💰 *Sales Price:* TZS {product_price:,.2f}\n\n"
+                    message += f"It is currently blocked from sales and inventory until you review and Approve it.\n\n"
+                    message += f"👉 *Click here to review and approve:* \n{product_link}"
                     
                     payload = {
                         "to": "+255792079463",
@@ -102,13 +119,23 @@ class ProductTemplate(models.Model):
             import base64
             
             url = "https://wasenderapi.com/api/send-message"
+            ICP = self.env['ir.config_parameter'].sudo()
+            api_key = (
+                ICP.get_param('stephans_whatsapp.api_key')
+                or ICP.get_param('techovers_whatsapp.api_key')
+            )
+            if not api_key:
+                default_inst = self.env['whatsapp.instance'].sudo().get_default_instance() if 'whatsapp.instance' in self.env else False
+                if default_inst and default_inst.token:
+                    api_key = default_inst.token
+
             headers = {
                 "Content-Type": "application/json",
-                "Authorization": "Bearer 99fdd082b088ec50a4461bd03796de7e9a892770feddb7d8f0ed6e800e126856",
-                "User-Agent": "Odoo/18.0"
+                "Authorization": f"Bearer {api_key or ''}",
+                "User-Agent": "Odoo/20.0"
             }
             
-            base_url = self.env['ir.config_parameter'].sudo().get_str('web.base.url')
+            base_url = ICP.get_param('web.base.url') or ''
             
             for record in self:
                 # Ensure all required fields are met before sending

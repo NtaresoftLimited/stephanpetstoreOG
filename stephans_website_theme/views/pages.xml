@@ -1,24 +1,494 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+  <!-- GENERIC CONTENT PAGE -->
   <template id="content_page" name="Stephan's Content Page">
     <t t-call="website.layout">
       <t t-set="additional_title"><t t-out="page['title']"/></t>
+      <t t-set="meta_description" t-value="page['intro']"/>
       <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
-      <link rel="stylesheet" href="/stephans_website_theme/static/src/css/preview.css"/>
       <link rel="stylesheet" href="/stephans_website_theme/static/src/css/pages.css"/>
       <main id="wrap" class="oe_structure stephans-theme stephans-content-page">
         <style>#wrapwrap &gt; header#top,#wrapwrap &gt; header.o_header_standard,#wrapwrap &gt; footer:not(.stephans-footer),#wrapwrap &gt; .o_footer{display:none!important}#wrapwrap{padding-top:0!important}</style>
-        <t t-call="stephans_website_theme.stephans_preview_header"/>
         <section class="content-hero" t-att-class="'content-hero content-hero--' + page_key">
           <div><p class="content-kicker"><t t-out="page['kicker']"/></p><h1><t t-out="page['title']"/></h1><p><t t-out="page['intro']"/></p></div>
           <img t-if="page.get('image')" t-att-src="page['image']" alt=""/>
         </section>
         <section class="content-body">
-          <div t-if="page.get('brands')" class="brand-grid"><t t-foreach="page['brands']" t-as="brand"><a t-att-href="'/shop?search=' + brand[0]"><img t-att-src="'/stephans_website_theme/static/src/images/brands/' + brand[1]" t-att-alt="brand[0]"/><strong><t t-out="brand[0]"/></strong><span>Shop brand →</span></a></t></div>
-          <div class="content-grid"><t t-foreach="page['sections']" t-as="section"><article><h2><t t-out="section[0]"/></h2><p class="preserve-lines"><t t-out="section[1]"/></p><t t-if="page_key == 'contact'"><a t-if="section[0] == 'Call us'" href="tel:+255786627873">Call Stephan's →</a><a t-if="section[0] == 'Email'" href="mailto:info@stephanspetstore.co.tz">Send email →</a></t></article></t></div>
-          <div t-if="page_key == 'contact'" class="content-cta"><h2>Prefer WhatsApp?</h2><p>Message our team for quick help with products, orders or grooming.</p><a href="https://wa.me/255769324445">Talk to us on WhatsApp →</a></div>
+          <div t-if="page.get('brands')" class="brand-grid">
+            <t t-foreach="page['brands']" t-as="brand">
+              <a t-att-href="brand[2] if len(brand) &gt; 2 else ('/shop?search=' + brand[0])">
+                <img t-if="brand[1]" t-att-src="'/stephans_website_theme/static/src/images/brands/' + brand[1]" t-att-alt="brand[0]"/>
+                <div t-else="" class="brand-text-logo"><t t-out="brand[0]"/></div>
+                <strong><t t-out="brand[0]"/></strong>
+                <span>Explore brand →</span>
+              </a>
+            </t>
+          </div>
+          <div class="content-grid">
+            <t t-foreach="page['sections']" t-as="section">
+              <article>
+                <h2><t t-out="section[0]"/></h2>
+                <p class="preserve-lines"><t t-out="section[1]"/></p>
+                <t t-if="page_key == 'contact'">
+                  <a t-if="section[0] == 'Call us'" href="tel:+255786627873">Call Stephan's →</a>
+                  <a t-if="section[0] == 'Email'" href="mailto:info@stephanspetstore.co.tz">Send email →</a>
+                </t>
+              </article>
+            </t>
+          </div>
+          <div t-if="page_key == 'contact'" class="content-cta">
+            <h2>Prefer WhatsApp?</h2>
+            <p>Message our team for quick help with products, orders or grooming.</p>
+            <a href="https://wa.me/255769324445">Talk to us on WhatsApp →</a>
+          </div>
         </section>
-        <t t-call="stephans_website_theme.stephans_preview_footer"/>
+      </main>
+    </t>
+  </template>
+
+  <!-- DEDICATED BRAND STOREFRONT PAGE -->
+  <template id="brand_page" name="Stephan's Brand Storefront">
+    <t t-call="website.layout">
+      <t t-set="additional_title"><t t-out="additional_title"/></t>
+      <t t-set="meta_description" t-value="meta_description"/>
+      <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+      <link rel="stylesheet" href="/stephans_website_theme/static/src/css/pages.css"/>
+      <main id="wrap" class="oe_structure stephans-theme stephans-brand-page">
+        <style>
+          #wrapwrap &gt; header#top, #wrapwrap &gt; header.o_header_standard, #wrapwrap &gt; footer:not(.stephans-footer), #wrapwrap &gt; .o_footer { display: none !important; }
+          #wrapwrap { padding-top: 0 !important; }
+          .stephans-brand-hero { background: #fbf8f5; border-bottom: 1px solid #eae3d9; padding: 48px 24px; text-align: center; }
+          .stephans-brand-hero__inner { max-width: 900px; margin: 0 auto; }
+          .stephans-brand-hero__logo { max-height: 70px; max-width: 200px; object-fit: contain; margin-bottom: 20px; display: inline-block; }
+          .stephans-brand-hero__kicker { color: #c77e35; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+          .stephans-brand-hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 38px; color: #222222; margin-bottom: 14px; }
+          .stephans-brand-hero p { font-size: 16px; color: #555555; line-height: 1.6; max-width: 680px; margin: 0 auto 16px; }
+          .stephans-brand-badge { display: inline-block; background: #3e220f; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+          .stephans-brand-products { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+          .stephans-brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+          .stephans-brand-card { background: #fff; border: 1px solid #eae3d9; border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+          .stephans-brand-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(62,34,15,0.08); }
+          .stephans-brand-card__image { height: 240px; width: 100%; display: flex; align-items: center; justify-content: center; background: #fafafa; padding: 16px; }
+          .stephans-brand-card__image img { max-height: 100%; max-width: 100%; object-fit: contain; }
+          .stephans-brand-card__body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; }
+          .stephans-brand-card__category { font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 0.05em; margin-bottom: 6px; }
+          .stephans-brand-card__title { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 10px; line-height: 1.35; flex-grow: 1; }
+          .stephans-brand-card__price { font-size: 17px; font-weight: 700; color: #3e220f; margin-bottom: 12px; }
+          .stephans-brand-card__btn { display: inline-block; text-align: center; background: #fbf8f5; border: 1px solid #eae3d9; color: #222; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+          .stephans-brand-card:hover .stephans-brand-card__btn { background: #222; color: #fff; border-color: #222; }
+          .stephans-brand-empty { text-align: center; padding: 60px 20px; color: #777; }
+        </style>
+
+        <section class="stephans-brand-hero">
+          <div class="stephans-brand-hero__inner">
+            <img t-if="brand.get('logo')" t-att-src="brand['logo']" t-att-alt="brand['name']" class="stephans-brand-hero__logo"/>
+            <p class="stephans-brand-hero__kicker"><t t-out="brand.get('kicker', 'Featured Brand')"/></p>
+            <h1><t t-out="brand['name']"/></h1>
+            <p><t t-out="brand.get('description', '')"/></p>
+            <span class="stephans-brand-badge"><t t-out="len(products)"/> Products Available in Dar es Salaam</span>
+          </div>
+        </section>
+
+        <section class="stephans-brand-products">
+          <div t-if="products" class="stephans-brand-grid">
+            <t t-foreach="products" t-as="p">
+              <a class="stephans-brand-card" t-att-href="p['url']">
+                <div class="stephans-brand-card__image">
+                  <img t-att-src="p['image_url']" t-att-alt="p['name']" loading="lazy"/>
+                </div>
+                <div class="stephans-brand-card__body">
+                  <span class="stephans-brand-card__category" t-out="p['category']"/>
+                  <h3 class="stephans-brand-card__title" t-out="p['name']"/>
+                  <div class="stephans-brand-card__price" t-out="p['price_formatted']"/>
+                  <span class="stephans-brand-card__btn">View Product →</span>
+                </div>
+              </a>
+            </t>
+          </div>
+          <div t-else="" class="stephans-brand-empty">
+            <h3>No products found under this brand.</h3>
+            <p>Check out our full collection of premium pet essentials.</p>
+            <a href="/shop" class="stephans-brand-card__btn" style="display:inline-block; margin-top:16px;">Browse All Products →</a>
+          </div>
+        </section>
+      </main>
+    </t>
+  </template>
+
+  <!-- TERMS OF USE (long-form legal page) -->
+  <template id="terms_page" name="Stephan's Terms of Use">
+    <t t-call="website.layout">
+      <t t-set="additional_title">Terms of Use</t>
+      <t t-set="meta_description" t-value="meta_description"/>
+      <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+      <link rel="stylesheet" href="/stephans_website_theme/static/src/css/pages.css"/>
+      <main id="wrap" class="oe_structure stephans-theme stephans-content-page">
+        <style>#wrapwrap &gt; header#top,#wrapwrap &gt; header.o_header_standard,#wrapwrap &gt; footer:not(.stephans-footer),#wrapwrap &gt; .o_footer{display:none!important}#wrapwrap{padding-top:0!important}</style>
+        <section class="content-hero content-hero--privacy">
+          <div>
+            <p class="content-kicker">Legal</p>
+            <h1>Terms of use.</h1>
+            <p>These terms govern your access to our website, products and services. By using our website or placing an order, you agree to the applicable terms below.</p>
+            <p class="legal-updated">Last updated: <t t-out="last_updated"/></p>
+          </div>
+        </section>
+        <section class="content-body legal-body">
+          <nav class="legal-toc" aria-label="Contents">
+            <p class="content-kicker">Contents</p>
+            <ol>
+              <li><a href="#intellectual-property">Intellectual property and copyright</a></li>
+              <li><a href="#accuracy">Website accuracy and product information</a></li>
+              <li><a href="#pricing">Pricing and product availability</a></li>
+              <li><a href="#orders-payments">Orders and payments</a></li>
+              <li><a href="#promotions">Promotions and special offers</a></li>
+              <li><a href="#delivery">Delivery and collection</a></li>
+              <li><a href="#returns">Returns, exchanges and cancellations</a></li>
+              <li><a href="#suitability">Product suitability and pet care</a></li>
+              <li><a href="#grooming">Grooming services</a></li>
+              <li><a href="#accounts">Customer accounts and Paw Points</a></li>
+              <li><a href="#ask-sky">Ask Sky and digital assistance</a></li>
+              <li><a href="#communications">Customer communications</a></li>
+              <li><a href="#acceptable-use">Acceptable use</a></li>
+              <li><a href="#third-party">Third-party websites and services</a></li>
+              <li><a href="#liability">Limitations of liability</a></li>
+              <li><a href="#governing-law">Governing law</a></li>
+              <li><a href="#changes">Changes to these terms</a></li>
+              <li><a href="#contact-us">Contact us</a></li>
+            </ol>
+          </nav>
+
+          <article class="legal-text">
+            <p class="legal-lead">Welcome to Stephan's Pet Store. We encourage you to read these terms alongside our <a href="/privacy">Privacy Policy</a>, <a href="/return-policy">Returns &amp; Exchanges Policy</a> and <a href="/grooming-policy">Grooming Policy</a>.</p>
+
+            <h2 id="intellectual-property">1. Intellectual property and copyright</h2>
+            <p>All original content displayed on the Stephan's Pet Store website, including our logo, brand identity, graphics, photographs, written content and website design, belongs to Stephan's Pet Store or its respective rights holders and is protected by applicable intellectual property laws.</p>
+            <p>Third-party product images, trademarks and brand names remain the property of their respective owners.</p>
+            <p>Website content may be accessed for personal shopping and informational purposes. Unauthorised reproduction, modification, distribution or commercial use is prohibited unless prior written permission has been obtained or such use is permitted by law.</p>
+
+            <h2 id="accuracy">2. Website accuracy and product information</h2>
+            <p>We make every reasonable effort to ensure that the information displayed on our website is accurate, complete and up to date.</p>
+            <p>Occasionally, discrepancies may occur in product descriptions, pricing, dimensions, images or stock availability. Product packaging, colours and designs may also vary slightly due to manufacturer updates or differences in screen displays.</p>
+            <p>We reserve the right to correct genuine errors and update website information when necessary.</p>
+            <p>Where an error materially affects an existing order, our team will contact you to discuss the available options, including an appropriate refund where applicable.</p>
+
+            <h2 id="pricing">3. Pricing and product availability</h2>
+            <p>All prices are displayed in Tanzanian Shillings (TZS), unless otherwise stated.</p>
+            <p>Prices and product availability may vary depending on stock levels, promotional periods and applicable offers. Displaying a product on our website does not guarantee its immediate availability.</p>
+            <p>If a product becomes unavailable after an order has been placed, our team will inform you and arrange an appropriate resolution, which may include an alternative product or a refund.</p>
+            <p class="legal-note">Alternative products will not be supplied without your approval.</p>
+
+            <h2 id="orders-payments">4. Orders and payments</h2>
+            <p>Customers are responsible for providing accurate contact, billing and delivery information when placing an order.</p>
+            <p>Before submitting an online order, customers must have the opportunity to review their purchase, correct errors or withdraw from the transaction.</p>
+            <p>Payments must be made through the authorised payment methods communicated by Stephan's Pet Store. Orders may be subject to payment verification and stock confirmation.</p>
+            <p>Where an order cannot be fulfilled, any applicable refund will be processed in accordance with our policies and applicable consumer protection laws.</p>
+
+            <h2 id="promotions">5. Promotions and special offers</h2>
+            <p>Promotions, discounts and special offers may be subject to specific conditions, including:</p>
+            <ul>
+              <li>Promotional periods.</li>
+              <li>Product availability.</li>
+              <li>Purchase quantities.</li>
+              <li>Selected products or services.</li>
+              <li>Restrictions on combining offers.</li>
+            </ul>
+            <p>Any applicable conditions will be communicated as part of the promotion.</p>
+            <p>Manufacturer offers may be subject to additional terms established by the respective manufacturer or distributor.</p>
+
+            <h2 id="delivery">6. Delivery and collection</h2>
+            <p>Products may be available for <a href="/delivery">delivery</a> or in-store collection, depending on availability and location.</p>
+            <p>Delivery charges, estimated delivery times and collection arrangements will be communicated where applicable.</p>
+            <p>Customers are responsible for providing accurate delivery information and making appropriate arrangements to receive their orders.</p>
+            <p>While we aim to fulfil orders within the communicated timeframe, delays may occasionally occur due to circumstances outside our reasonable control. Any such delays will be handled in accordance with applicable consumer rights.</p>
+
+            <h2 id="returns">7. Returns, exchanges and cancellations</h2>
+            <p>Returns, exchanges and cancellations are subject to our <a href="/return-policy">Returns &amp; Exchanges Policy</a> and applicable Tanzanian consumer protection laws.</p>
+            <p>Customers are encouraged to review product descriptions, measurements, sizes and suitability before completing a purchase.</p>
+            <p class="legal-note">Nothing in our store policies limits any mandatory statutory rights relating to defective products, inaccurate descriptions, online purchases or eligible cancellations.</p>
+
+            <h2 id="suitability">8. Product suitability and pet care</h2>
+            <p>Every pet is different. Customers are encouraged to select products appropriate for their pet's species, age, size, health condition and individual needs.</p>
+            <p>Products should be used in accordance with the manufacturer's instructions, safety recommendations and feeding guidelines.</p>
+            <p>Information provided on our website is intended for general pet care and product guidance. It does not replace professional veterinary advice.</p>
+            <p>For medical conditions, medication, dietary concerns or specific health requirements, customers should consult a qualified veterinary professional.</p>
+
+            <h2 id="grooming">9. Grooming services</h2>
+            <p>Grooming appointments and services are subject to our <a href="/grooming-policy">Grooming Policy</a>.</p>
+            <p>Customers are expected to provide accurate and relevant information regarding their pet's health, temperament, grooming history and special care requirements.</p>
+            <p>Additional services or charges arising from a pet's individual needs will be communicated to the customer before proceeding, wherever reasonably possible.</p>
+            <p>We reserve the right to decline, pause or discontinue a grooming service where necessary to protect the safety and well-being of pets, customers or our team.</p>
+
+            <h2 id="accounts">10. Customer accounts and Paw Points</h2>
+            <p>Customers who create an account or participate in our loyalty programme are responsible for maintaining the confidentiality of their account information.</p>
+            <p>Accounts and loyalty benefits must not be used fraudulently or in a manner inconsistent with their intended purpose.</p>
+            <p>Paw Points rewards, eligibility, redemption and expiration conditions may be governed by separate programme terms.</p>
+            <p>Any changes to the programme will be communicated where appropriate and implemented in accordance with applicable law.</p>
+
+            <h2 id="ask-sky">11. Ask Sky and digital assistance</h2>
+            <p>Ask Sky, our digital pet assistant, is designed to help customers explore products, access general pet care information and navigate our services.</p>
+            <p>As an automated assistant, Ask Sky may occasionally provide incomplete or inaccurate information. Customers are encouraged to confirm important product details, prices, availability and service information with our team.</p>
+            <p class="legal-note">Information provided by Ask Sky is not a substitute for professional veterinary advice.</p>
+
+            <h2 id="communications">12. Customer communications</h2>
+            <p>We may contact customers through telephone, email, WhatsApp or other available communication channels regarding:</p>
+            <ul>
+              <li>Order confirmations and updates.</li>
+              <li>Delivery and collection arrangements.</li>
+              <li>Grooming appointments and reminders.</li>
+              <li>Account and loyalty notifications.</li>
+              <li>Customer service inquiries.</li>
+            </ul>
+            <p>Promotional communications will be sent where appropriate consent has been obtained or where otherwise permitted by law.</p>
+            <p>Customers may opt out of promotional communications at any time by contacting our team or using the available unsubscribe options.</p>
+            <p>Personal information is handled in accordance with our <a href="/privacy">Privacy Policy</a>.</p>
+
+            <h2 id="acceptable-use">13. Acceptable use</h2>
+            <p>Customers must use our website and digital services responsibly and lawfully.</p>
+            <p>Unauthorised access, fraudulent transactions, impersonation, interference with website functionality, misuse of customer information or infringement of intellectual property rights is prohibited.</p>
+            <p>We reserve the right to restrict access or suspend accounts where there are reasonable grounds to believe that misuse or unlawful activity has occurred.</p>
+
+            <h2 id="third-party">14. Third-party websites and services</h2>
+            <p>Our website may contain links to manufacturer websites, payment providers, social media platforms and other external services. These platforms operate under their own terms and privacy policies.</p>
+            <p>Stephan's Pet Store is not responsible for the independent content or practices of third-party websites, except where responsibility arises under applicable law.</p>
+
+            <h2 id="liability">15. Limitations of liability</h2>
+            <p>We are committed to providing quality products, professional services and a reliable shopping experience.</p>
+            <p>To the extent permitted by law, Stephan's Pet Store is not responsible for losses arising from improper product use, failure to follow manufacturer instructions or circumstances beyond our reasonable control.</p>
+            <p>Nothing in these terms excludes or restricts liability that cannot lawfully be excluded, including applicable consumer rights or liability arising from our own negligence where recognised by law.</p>
+
+            <h2 id="governing-law">16. Governing law</h2>
+            <p>These Terms of Use are governed by the applicable laws of the United Republic of Tanzania.</p>
+            <p>We encourage customers to contact our team directly regarding any concerns or disputes so that an appropriate resolution may be reached.</p>
+            <p>Customers retain their right to seek assistance from relevant consumer protection authorities or pursue other lawful remedies.</p>
+
+            <h2 id="changes">17. Changes to these terms</h2>
+            <p>We may update these Terms of Use to reflect changes in our services, business operations or applicable legal requirements.</p>
+            <p>The latest version will be available on our website, together with its revision date. Changes will not retrospectively remove rights arising from previously concluded transactions.</p>
+
+            <h2 id="contact-us">18. Contact us</h2>
+            <p>For questions regarding these Terms of Use, our products or services, please contact our team.</p>
+            <div class="legal-contact">
+              <div>
+                <h3>Stephan's Pet Store</h3>
+                <p>Masaki &amp; Mikocheni<br/>Dar es Salaam, Tanzania</p>
+              </div>
+              <div>
+                <h3>Email</h3>
+                <p><a href="mailto:info@stephanspetstore.co.tz">info@stephanspetstore.co.tz</a></p>
+              </div>
+              <div>
+                <h3>Website</h3>
+                <p><a href="https://www.stephanspetstore.co.tz">www.stephanspetstore.co.tz</a></p>
+              </div>
+            </div>
+
+            <div class="content-cta legal-signoff">
+              <h2>Stephan's Pet Store</h2>
+              <p>All rights reserved. Happy pet, Happy home.</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </t>
+  </template>
+
+  <!-- PRIVACY POLICY (long-form legal page) -->
+  <template id="privacy_page" name="Stephan's Privacy Policy">
+    <t t-call="website.layout">
+      <t t-set="additional_title">Privacy Policy</t>
+      <t t-set="meta_description" t-value="meta_description"/>
+      <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+      <link rel="stylesheet" href="/stephans_website_theme/static/src/css/pages.css"/>
+      <main id="wrap" class="oe_structure stephans-theme stephans-content-page">
+        <style>#wrapwrap &gt; header#top,#wrapwrap &gt; header.o_header_standard,#wrapwrap &gt; footer:not(.stephans-footer),#wrapwrap &gt; .o_footer{display:none!important}#wrapwrap{padding-top:0!important}</style>
+        <section class="content-hero content-hero--privacy">
+          <div>
+            <p class="content-kicker">Legal</p>
+            <h1>Privacy policy.</h1>
+            <p>At Stephan's Pet Store, your trust matters to us. This policy explains how we collect, use, protect and share personal information when you interact with us.</p>
+            <p class="legal-updated">Last updated: <t t-out="last_updated"/></p>
+          </div>
+        </section>
+        <section class="content-body legal-body">
+          <nav class="legal-toc" aria-label="Contents">
+            <p class="content-kicker">Contents</p>
+            <ol>
+              <li><a href="#about-us">About us</a></li>
+              <li><a href="#information-we-collect">Information we collect</a></li>
+              <li><a href="#how-we-use">How we use your information</a></li>
+              <li><a href="#shopping-payments">Online shopping and payments</a></li>
+              <li><a href="#grooming">Grooming services</a></li>
+              <li><a href="#accounts-paw-points">Accounts, Paw Points and website assistance</a></li>
+              <li><a href="#marketing">Marketing and communications</a></li>
+              <li><a href="#cookies">Cookies and website activity</a></li>
+              <li><a href="#sharing">How we share information</a></li>
+              <li><a href="#in-store-security">In-store security</a></li>
+              <li><a href="#protection">How we protect your information</a></li>
+              <li><a href="#retention">How long we keep your information</a></li>
+              <li><a href="#international">International data transfers</a></li>
+              <li><a href="#your-rights">Your privacy rights</a></li>
+              <li><a href="#children">Children's privacy</a></li>
+              <li><a href="#third-party">Third-party websites and services</a></li>
+              <li><a href="#changes">Changes to this policy</a></li>
+              <li><a href="#contact-us">Contact us</a></li>
+            </ol>
+          </nav>
+
+          <article class="legal-text">
+            <p class="legal-lead">We are committed to respecting your privacy and protecting the personal information you share with us. Whether you're shopping online, visiting our stores, booking a grooming appointment or simply getting in touch, we believe your information deserves to be handled with care.</p>
+
+            <h2 id="about-us">1. About us</h2>
+            <p>Stephan's Pet Store is a pet retail and grooming business based in Dar es Salaam, Tanzania, operating through:</p>
+            <ul>
+              <li><strong>Masaki:</strong> 11 Slipway Road, Dar es Salaam</li>
+              <li><strong>Mikocheni:</strong> 59 Mikocheni A, Dar es Salaam</li>
+              <li><strong>Website:</strong> <a href="https://www.stephanspetstore.co.tz">www.stephanspetstore.co.tz</a></li>
+              <li><strong>Email:</strong> <a href="mailto:info@stephanspetstore.co.tz">info@stephanspetstore.co.tz</a></li>
+            </ul>
+            <p>This policy applies to our website, physical stores, grooming services, online orders, loyalty services and customer communications.</p>
+
+            <h2 id="information-we-collect">2. Information we collect</h2>
+            <p>We collect information that is relevant and necessary to provide our products and services.</p>
+            <h3>Personal and contact information</h3>
+            <p>This may include your name, telephone number, email address, delivery address and information you provide when creating an account or contacting our team.</p>
+            <h3>Orders and purchases</h3>
+            <p>We may collect information about products purchased, order history, delivery preferences, payment confirmations, returns and customer service requests.</p>
+            <h3>Grooming appointments</h3>
+            <p>When booking a grooming service, we may collect your pet's name, breed, age, grooming preferences, relevant health or behavioural information, and your appointment history.</p>
+            <p>This information helps our team provide appropriate care and communicate with you throughout your pet's visit.</p>
+            <h3>Website and device information</h3>
+            <p>When you browse our website, certain technical information may be collected, including your IP address, browser type, device information, cookies and website activity.</p>
+            <h3>Customer communications</h3>
+            <p>We may retain messages and inquiries received through email, WhatsApp, our website assistant, social media or other communication channels when necessary to assist you.</p>
+            <h3>Loyalty and rewards information</h3>
+            <p>If you join our Paw Points programme, we may collect your phone number, account verification details, rewards balance, relevant purchase history and communication preferences.</p>
+
+            <h2 id="how-we-use">3. How we use your information</h2>
+            <p>We use your information to:</p>
+            <ul>
+              <li>Process and fulfil purchases, payments and deliveries.</li>
+              <li>Manage grooming appointments and customer requests.</li>
+              <li>Communicate about orders, bookings and service updates.</li>
+              <li>Maintain customer accounts and loyalty benefits.</li>
+              <li>Respond to inquiries, feedback and complaints.</li>
+              <li>Improve our website, products and customer experience.</li>
+              <li>Send promotions and updates where you have agreed to receive them or where otherwise permitted by law.</li>
+              <li>Protect our customers, employees, premises and business operations.</li>
+              <li>Meet applicable legal and regulatory requirements.</li>
+            </ul>
+            <p>We process personal information only where there is an appropriate lawful basis, including providing requested services, meeting legal obligations, pursuing legitimate business interests where permitted, or obtaining consent where required.</p>
+
+            <h2 id="shopping-payments">4. Online shopping and payments</h2>
+            <p>When you place an order through our website or physical stores, we collect the information necessary to complete your purchase.</p>
+            <p>Payments may be processed through authorised financial institutions and third-party payment providers. These providers may handle payment information according to their own privacy and security policies.</p>
+            <p>We may retain transaction records, payment confirmations and order details for customer support, accounting and legal purposes.</p>
+
+            <h2 id="grooming">5. Grooming services</h2>
+            <p>Our Grooming Studio collects information necessary to provide appropriate grooming services and maintain appointment records.</p>
+            <p>This may include relevant details about your pet's coat condition, health considerations, temperament, grooming preferences and previous visits.</p>
+            <p>Such information is shared only with authorised team members or relevant service providers where necessary and lawful.</p>
+            <p>Customer and pet photographs will not be used for promotional purposes without appropriate permission.</p>
+
+            <h2 id="accounts-paw-points">6. Customer accounts, Paw Points and website assistance</h2>
+            <p>If you create an account or participate in our Paw Points programme, we may use your contact details and purchase information to administer your membership and rewards.</p>
+            <p>Phone number verification may involve a third-party messaging or verification provider.</p>
+            <p>If you interact with Ask Sky, our website's digital pet assistant, the messages and information you provide may be processed to respond to your inquiries and assist with your requests.</p>
+            <p class="legal-note">Please avoid sharing sensitive personal information, passwords or payment card details through the assistant.</p>
+
+            <h2 id="marketing">7. Marketing and customer communications</h2>
+            <p>From time to time, we may share information about new arrivals, special offers, grooming services, store updates and other relevant announcements.</p>
+            <p>These communications may be delivered through email, WhatsApp or other channels where you have consented or where permitted by applicable law.</p>
+            <p>You may withdraw your marketing consent or unsubscribe at any time by following the unsubscribe instructions, changing available preferences or contacting our team.</p>
+            <p>Opting out of promotional messages will not prevent us from sending necessary updates about your orders, appointments or transactions.</p>
+
+            <h2 id="cookies">8. Cookies and website activity</h2>
+            <p>Our website may use cookies and similar technologies to support essential functions, remember preferences, maintain shopping sessions and understand website performance.</p>
+            <p>Where optional analytics or marketing technologies are used, we will provide appropriate notices and obtain consent where required.</p>
+            <p>You can manage cookies through your browser settings or available website privacy controls. Disabling certain cookies may affect website functionality.</p>
+
+            <h2 id="sharing">9. How we share information</h2>
+            <p>We may share limited personal information with trusted service providers when necessary to operate our business. These may include:</p>
+            <ul>
+              <li>Payment processors and financial institutions.</li>
+              <li>Delivery and logistics partners.</li>
+              <li>Website hosting, technology and security providers.</li>
+              <li>Customer communication and messaging providers.</li>
+              <li>Professional advisers and regulatory authorities where legally required.</li>
+            </ul>
+            <p>Information is shared only for relevant, lawful purposes and subject to appropriate safeguards.</p>
+            <p class="legal-note"><strong>We do not sell customers' personal information to third parties for monetary compensation.</strong></p>
+            <p>We do not permit service providers acting on our behalf to use customer information for unrelated purposes.</p>
+
+            <h2 id="in-store-security">10. In-store security</h2>
+            <p>Where security cameras operate at our premises, recordings may be used to help protect customers, staff, pets and property.</p>
+            <p>Access to such footage is limited to authorised individuals and may be disclosed to relevant authorities when legally required.</p>
+            <p>Recordings are retained only for an appropriate period, subject to operational needs and applicable law.</p>
+
+            <h2 id="protection">11. How we protect your information</h2>
+            <p>We take reasonable technical and organisational measures to protect personal information against unauthorised access, misuse, loss, alteration or disclosure.</p>
+            <p>These measures may include restricted staff access, secure account authentication, appropriate system safeguards and confidentiality procedures.</p>
+            <p>While we take privacy and security seriously, no electronic system or internet transmission can be guaranteed to be completely secure.</p>
+
+            <h2 id="retention">12. How long we keep your information</h2>
+            <p>We retain personal information only for as long as reasonably necessary to fulfil the purposes described in this policy, provide services, maintain appropriate business records or comply with applicable laws.</p>
+            <p>Retention periods may differ for transaction records, customer accounts, grooming appointments, communications and security footage.</p>
+            <p>When information is no longer required, it will be securely deleted or anonymised where appropriate.</p>
+
+            <h2 id="international">13. International data transfers</h2>
+            <p>Some technology and service providers may operate or store information outside Tanzania.</p>
+            <p>Any transfer of personal information outside Tanzania must comply with the applicable requirements of Tanzania's Personal Data Protection Act, including relevant safeguards and regulatory approvals or permits where required.</p>
+
+            <h2 id="your-rights">14. Your privacy rights</h2>
+            <p>Under applicable Tanzanian data protection law, you may have the right to:</p>
+            <ul>
+              <li>Request access to personal information held about you.</li>
+              <li>Request correction of inaccurate or incomplete information.</li>
+              <li>Request deletion of information where legally applicable.</li>
+              <li>Object to or request restriction of certain processing activities.</li>
+              <li>Withdraw consent where processing is based on consent.</li>
+              <li>Object to direct marketing communications.</li>
+              <li>Exercise applicable rights relating to automated decisions.</li>
+              <li>Raise concerns or submit a complaint to the Personal Data Protection Commission.</li>
+            </ul>
+            <p>To exercise your rights, please contact us using the details below. We may request reasonable verification of your identity before processing certain requests.</p>
+
+            <h2 id="children">15. Children's privacy</h2>
+            <p>Our website and online shopping services are intended for adults.</p>
+            <p>We do not knowingly collect personal information from children under 18 without appropriate authorisation.</p>
+            <p>If you believe a child has provided personal information without the necessary consent, please contact us so the matter can be reviewed.</p>
+
+            <h2 id="third-party">16. Third-party websites and services</h2>
+            <p>Our website may contain links to external websites, social media platforms and third-party services. These services may have their own privacy policies and data handling practices.</p>
+            <p>We encourage customers to review the applicable policies before sharing personal information with external providers.</p>
+
+            <h2 id="changes">17. Changes to this policy</h2>
+            <p>We may update this Privacy Policy from time to time to reflect changes in our services, business practices, technology or applicable laws.</p>
+            <p>Any revised policy will be published on our website with an updated revision date. Where required, we will provide additional notice of material changes.</p>
+
+            <h2 id="contact-us">18. Contact us</h2>
+            <p>If you have questions, concerns or requests regarding your personal information, please contact:</p>
+            <div class="legal-contact">
+              <div>
+                <h3>Stephan's Pet Store</h3>
+                <p>Email: <a href="mailto:info@stephanspetstore.co.tz">info@stephanspetstore.co.tz</a><br/>Website: <a href="https://www.stephanspetstore.co.tz">www.stephanspetstore.co.tz</a></p>
+              </div>
+              <div>
+                <h3>Masaki Branch</h3>
+                <p>11 Slipway Road, Dar es Salaam, Tanzania<br/><a href="tel:+255786627873">+255 786 627 873</a></p>
+              </div>
+              <div>
+                <h3>Mikocheni Branch</h3>
+                <p>59 Mikocheni A, Dar es Salaam, Tanzania<br/><a href="tel:+255769324445">+255 769 324 445</a></p>
+              </div>
+            </div>
+            <p>You may also contact Tanzania's Personal Data Protection Commission through <a href="https://www.pdpc.go.tz" target="_blank" rel="noopener">www.pdpc.go.tz</a> regarding your data protection rights.</p>
+
+            <div class="content-cta legal-signoff">
+              <h2>Stephan's Pet Store</h2>
+              <p>Happy pet, Happy home. Everything your pet deserves.</p>
+            </div>
+          </article>
+        </section>
       </main>
     </t>
   </template>

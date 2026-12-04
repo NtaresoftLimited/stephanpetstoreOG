@@ -1,0 +1,315 @@
+/* Stephan's Holiday Store Hours — Desktop Centered Dialog (560px) & Phone Bottom Sheet (88vh) */
+.sp-hours-announcement-lock {
+    overflow: hidden;
+}
+
+.sp-hours-announcement {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    display: none;
+    font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #3E220F;
+}
+
+.sp-hours-announcement.is-open {
+    display: block;
+}
+
+.sp-hours-announcement__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 22, 16, 0.42);
+}
+
+.sp-hours-announcement__panel {
+    position: absolute;
+    left: 50%;
+    top: 48px;
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100vh - 96px);
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    box-shadow: 0 24px 60px -12px rgba(30, 22, 16, 0.35);
+    overflow: hidden;
+}
+
+.sp-hours-announcement__handle {
+    display: none;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: #DFD5C7;
+    margin: 8px auto 0;
+    flex: none;
+}
+
+.sp-hours-announcement__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid #EAE3D9;
+    flex: none;
+}
+
+.sp-hours-announcement__header-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-hours-announcement__kicker {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #9A5C1D;
+}
+
+.sp-hours-announcement__title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-size: 26px;
+    margin: 6px 0 0;
+    line-height: 1.15;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__summary {
+    font-size: 13.5px;
+    color: #6B5E54;
+    margin: 6px 0 0;
+    line-height: 1.45;
+}
+
+.sp-hours-announcement__close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid #EAE3D9;
+    background: #FFFFFF;
+    color: #3E220F;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sp-hours-announcement__close:hover {
+    background: #FBF8F5;
+    border-color: #DFD5C7;
+}
+
+.sp-hours-announcement__body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 6px 20px 16px;
+}
+
+.sp-hours-announcement__group-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #6B5E54;
+    margin: 16px 0 4px;
+}
+
+.sp-hours-announcement__group-label--spaced {
+    margin-top: 20px;
+}
+
+.sp-hours-announcement__group-label--branches {
+    margin: 22px 0 10px;
+}
+
+.sp-hours-announcement__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #EAE3D9;
+}
+
+.sp-hours-announcement__row-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-hours-announcement__date {
+    font-weight: 600;
+    font-size: 15px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__why {
+    font-size: 13px;
+    color: #6B5E54;
+    margin-top: 2px;
+}
+
+.sp-hours-announcement__time {
+    font-weight: 600;
+    font-size: 14.5px;
+    color: #3E220F;
+    white-space: nowrap;
+}
+
+.sp-hours-announcement__closed-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #8F3A24;
+    background: #F8ECE8;
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+}
+
+.sp-hours-announcement__reopen {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FBF8F5;
+    border: 1px solid #EAE3D9;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__reopen svg {
+    flex: none;
+}
+
+.sp-hours-announcement__reopen strong {
+    font-weight: 600;
+}
+
+.sp-hours-announcement__branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sp-hours-announcement__branch-card {
+    border: 1px solid #EAE3D9;
+    border-radius: 16px;
+    padding: 14px;
+    background: #FFFFFF;
+}
+
+.sp-hours-announcement__branch-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #3E220F;
+}
+
+.sp-hours-announcement__branch-name img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.sp-hours-announcement__branch-phone {
+    font-size: 13px;
+    color: #6B5E54;
+    margin: 4px 0 12px;
+}
+
+.sp-hours-announcement__branch-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.sp-hours-announcement__pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    border: 1px solid #DFD5C7;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #3E220F;
+    background: #FFFFFF;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.sp-hours-announcement__pill:hover {
+    color: #9A5C1D;
+    border-color: #C77E35;
+    background: #FBF8F5;
+}
+
+.sp-hours-announcement__delivery-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6B5E54;
+    margin: 16px 0 0;
+}
+
+.sp-hours-announcement__footer {
+    padding: 12px 20px 22px;
+    border-top: 1px solid #EAE3D9;
+    background: #FFFFFF;
+    flex: none;
+}
+
+.sp-hours-announcement__got-it {
+    width: 100%;
+    height: 50px;
+    border: 0;
+    border-radius: 999px;
+    background: #3E220F;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.sp-hours-announcement__got-it:hover {
+    background: #5a341b;
+}
+
+/* Phone bottom sheet (<= 600px) */
+@media (max-width: 600px) {
+    .sp-hours-announcement__panel {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        transform: none;
+        width: auto;
+        max-height: 88vh;
+        border-radius: 24px 24px 0 0;
+        animation: sp-sheet-up 0.24s ease-out;
+    }
+
+    .sp-hours-announcement__handle {
+        display: block;
+    }
+
+    .sp-hours-announcement__branches {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@keyframes sp-sheet-up {
+    from { transform: translateY(28px); opacity: 0.85; }
+    to { transform: translateY(0); opacity: 1; }
+}
